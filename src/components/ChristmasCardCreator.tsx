@@ -1,27 +1,99 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { WishCardData, CardThemeType, encodeWishCard, isThemePremium } from "@/lib/wishCardCodec";
+import { WishCardData, CardThemeType, RelationshipType, encodeWishCard, isThemePremium } from "@/lib/wishCardCodec";
 import ChristmasCardViewer from "@/components/ChristmasCardViewer";
 import PaymentsLkModal from "@/components/PaymentsLkModal";
 import ThreeHolidayScene from "@/components/ThreeHolidayScene";
 
-const PRESET_MESSAGES = [
+export interface RelationshipOption {
+  id: RelationshipType;
+  title: string;
+  icon: string;
+  placeholder: string;
+  presets: Array<{ title: string; text: string }>;
+}
+
+export const RELATIONSHIPS: RelationshipOption[] = [
   {
-    title: "✨ Joy & Blessings",
-    text: "Wishing you a joyful and blessed Christmas! May peace, love, and laughter fill your home throughout the festive season and the coming New Year 2027!",
+    id: "friend",
+    title: "Friend",
+    icon: "👫",
+    placeholder: "e.g. Alex, Sarah, My Bestie",
+    presets: [
+      {
+        title: "✨ Dearest Friend",
+        text: "To my dearest friend, having you in my life is one of my greatest blessings. Wishing you a Christmas filled with endless laughter, great memories, and unshakeable peace!",
+      },
+      {
+        title: "🥂 Cheers to Friendship",
+        text: "Merry Christmas to my best friend! Thank you for always having my back and sharing unforgettable adventures. May this festive season bring you all the happiness you deserve!",
+      },
+      {
+        title: "⚡ Techie Friend",
+        text: "Merry Christmas, buddy! May your code compile on the first try, your latency stay at zero, and your holiday be loaded with good food, happiness, and high frame rates!",
+      },
+    ],
   },
   {
-    title: "🥂 Warmth & Cozy Cheer",
-    text: "May your holidays sparkle with moments of love, laughter, and goodwill. Wishing you a cozy Christmas surrounded by family and true friends!",
+    id: "love",
+    title: "Love & Romance",
+    icon: "❤️",
+    placeholder: "e.g. My Love, Sweetheart, Darling",
+    presets: [
+      {
+        title: "💖 My One & Only",
+        text: "To my one and only love, you make every single day of my life feel magical. Wishing you a warm and cozy Christmas wrapped in my endless love and tenderness!",
+      },
+      {
+        title: "✨ Soulmate Christmas",
+        text: "Merry Christmas, sweetheart! The best holiday gift I could ever ask for is having you in my arms. Here is to celebrating our love this Christmas and for all the years ahead!",
+      },
+      {
+        title: "🌟 Warmest Embrace",
+        text: "To my beloved, every snowfall and twinkle of holiday lights reminds me of the sparkle in your eyes. Merry Christmas to the love of my life!",
+      },
+    ],
   },
   {
-    title: "⚡ Tech & Networking Festive",
-    text: "Merry Christmas! May your code compile on the first try, your network ping stay under 5ms, packet loss remain at zero, and your holidays be full of happiness!",
+    id: "family",
+    title: "Family",
+    icon: "🏡",
+    placeholder: "e.g. Mom & Dad, Beloved Family, Bro",
+    presets: [
+      {
+        title: "🏡 Home & Warmth",
+        text: "To my beloved family, may our home be filled with the warmth of love, good health, and peace this Christmas. Thank you for always being my rock and endless support!",
+      },
+      {
+        title: "🌟 Cherished Traditions",
+        text: "Merry Christmas to the greatest family in the world! Grateful for our cherished traditions, joyful dinner table laughter, and the unconditional love we share together!",
+      },
+      {
+        title: "🙏 Blessings & Health",
+        text: "Wishing my wonderful family a blessed holiday season and a healthy, prosperous New Year 2027. Sending my deepest love across the miles!",
+      },
+    ],
   },
   {
-    title: "🌟 Success & Milestones",
-    text: "Here is to celebrating another year of great memories, exciting milestones, and continuous growth. Wishing you a wonderful Christmas and a triumphant New Year 2027!",
+    id: "colleague",
+    title: "Colleague / Work",
+    icon: "💼",
+    placeholder: "e.g. Teammate, Mentor, Partner",
+    presets: [
+      {
+        title: "💼 Season's Greetings",
+        text: "To my valued colleague, it has been an absolute honor collaborating with you this year! Wishing you a relaxing holiday with loved ones and a triumphant New Year 2027!",
+      },
+      {
+        title: "🚀 Success & Teamwork",
+        text: "Happy Holidays to an inspiring teammate! Thank you for your dedication and great partnership. Here is to celebrating our milestones and achieving even bigger goals together!",
+      },
+      {
+        title: "✨ Well-Deserved Rest",
+        text: "Merry Christmas! Wishing you well-deserved rest, joy, and rejuvenation over the holiday break. Looking forward to another brilliant year ahead!",
+      },
+    ],
   },
 ];
 
@@ -56,8 +128,8 @@ export const THEME_OPTIONS: ThemeOption[] = [
     isPremium: false,
     bg: "linear-gradient(135deg, #091226, #0e1e3e, #162a52)",
     accent: "#38bdf8",
-    icon: "❄️🎄",
-    desc: "Crisp frosty blue with 3D falling snowstorm",
+    icon: "❄️⛄",
+    desc: "Animated 3D Snowman with hat, scarf & snowstorm",
   },
   {
     id: "golden",
@@ -66,8 +138,8 @@ export const THEME_OPTIONS: ThemeOption[] = [
     isPremium: false,
     bg: "linear-gradient(135deg, #140e03, #291c06, #3d2907)",
     accent: "#fbbf24",
-    icon: "✨🎄✨",
-    desc: "Warm luxury gold with 3D floating embers",
+    icon: "👑✨",
+    desc: "3D Royal Treasure Chest opening with gold coins",
   },
   {
     id: "cozy",
@@ -76,8 +148,8 @@ export const THEME_OPTIONS: ThemeOption[] = [
     isPremium: false,
     bg: "linear-gradient(135deg, #1f0808, #381010, #4a1515)",
     accent: "#f87171",
-    icon: "🎅🎁🎄",
-    desc: "Classic crimson red with evergreen festive charm",
+    icon: "🎅🎁",
+    desc: "3D Pine Christmas Tree with baubles & presents",
   },
 
   // --- 4 PREMIUM ($5) 3D CARDS ---
@@ -90,7 +162,7 @@ export const THEME_OPTIONS: ThemeOption[] = [
     bg: "linear-gradient(135deg, #110e2e, #2e1065, #4c1d95)",
     accent: "#c084fc",
     icon: "💎✨",
-    desc: "Iridescent 3D rainbow aurora + diamond bursts",
+    desc: "Faceted 3D Crystal Diamond & 3 golden gyro rings",
   },
   {
     id: "p_galaxy",
@@ -101,7 +173,7 @@ export const THEME_OPTIONS: ThemeOption[] = [
     bg: "linear-gradient(135deg, #05051a, #0f172a, #1e1b4b)",
     accent: "#818cf8",
     icon: "🌌🚀",
-    desc: "3D celestial orbit rings & swirling nebula",
+    desc: "3D Cyber Sleigh flying in a 900-star spiral galaxy",
   },
   {
     id: "p_snowglobe",
@@ -112,7 +184,7 @@ export const THEME_OPTIONS: ThemeOption[] = [
     bg: "linear-gradient(135deg, #042f2e, #0e7490, #155e75)",
     accent: "#67e8f9",
     icon: "🔮❄️",
-    desc: "Realistic 3D glass sphere with mini tree & vortex",
+    desc: "Glass snowglobe with pine tree, cabin & blizzard",
   },
   {
     id: "p_fireworks",
@@ -123,14 +195,15 @@ export const THEME_OPTIONS: ThemeOption[] = [
     bg: "linear-gradient(135deg, #2d0b2e, #4a044e, #701a75)",
     accent: "#f43f5e",
     icon: "🎆🌟",
-    desc: "Explosive multi-stage 3D particle fireworks",
+    desc: "3D Particle Fireworks rockets & glowing 2027 sign",
   },
 ];
 
 export default function ChristmasCardCreator() {
+  const [relationship, setRelationship] = useState<RelationshipType>("friend");
   const [to, setTo] = useState("");
   const [from, setFrom] = useState("");
-  const [message, setMessage] = useState(PRESET_MESSAGES[0].text);
+  const [message, setMessage] = useState(RELATIONSHIPS[0].presets[0].text);
   const [theme, setTheme] = useState<CardThemeType>("cyberpunk");
   const [music, setMusic] = useState(true);
 
@@ -148,7 +221,6 @@ export default function ChristmasCardCreator() {
   useEffect(() => {
     if (typeof window !== "undefined") {
       setOrigin(window.location.origin);
-      // Check if redirected back from Payments.lk payment
       const params = new URLSearchParams(window.location.search);
       const paid = params.get("paid");
       const paidTheme = params.get("theme") as CardThemeType;
@@ -160,16 +232,26 @@ export default function ChristmasCardCreator() {
     }
   }, []);
 
+  const currentRelObj = RELATIONSHIPS.find((r) => r.id === relationship) || RELATIONSHIPS[0];
   const currentThemeObj = THEME_OPTIONS.find((t) => t.id === theme) || THEME_OPTIONS[0];
   const isSelectedThemePremium = currentThemeObj.isPremium;
   const isSelectedThemeUnlocked = !isSelectedThemePremium || !!unlockedThemes[theme];
 
+  const handleSelectRelationship = (relId: RelationshipType) => {
+    setRelationship(relId);
+    const target = RELATIONSHIPS.find((r) => r.id === relId);
+    if (target && target.presets[0]) {
+      setMessage(target.presets[0].text);
+    }
+  };
+
   // Compute card code & URL
   const cardData: WishCardData = {
-    to: to.trim() || "Dear Friend",
+    to: to.trim() || currentRelObj.title,
     from: from.trim() || "Someone Special",
-    message: message.trim() || PRESET_MESSAGES[0].text,
+    message: message.trim() || currentRelObj.presets[0].text,
     theme,
+    relationship,
     music,
     isPremium: isSelectedThemePremium,
     paidRef: unlockedThemes[theme],
@@ -187,7 +269,7 @@ export default function ChristmasCardCreator() {
 
   // Email share URL
   const emailSubject = `🎄 Christmas 3D Surprise For You, ${cardData.to}!`;
-  const emailBody = `Hey ${cardData.to},\n\nI made a special interactive 3D holiday card just for you! Tap the link below to unwrap your 3D gift box and hear festive holiday chimes:\n\n${shareUrl}\n\nWarmest holiday wishes,\n${cardData.from}`;
+  const emailBody = `Hey ${cardData.to},\n\nI made a special interactive 3D holiday card just for you!\n\nOpen your 3D holiday gift box here:\n${shareUrl}\n\nWarmest holiday wishes,\n${cardData.from}`;
   const mailtoUrl = `mailto:${encodeURIComponent(recipientEmail)}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
 
   const handleCopy = async () => {
@@ -225,7 +307,7 @@ export default function ChristmasCardCreator() {
           Send a Viral <span style={{ color: 'var(--accent)' }}>3D Animated Christmas Card</span>
         </h1>
         <p style={{ color: 'var(--text-secondary)', fontSize: '1.05rem', maxWidth: '680px', margin: '0 auto', lineHeight: 1.6 }}>
-          Choose between <strong>4 Free Animated Cards</strong> or unlock <strong>Exclusive $5 VIP 3D Cards</strong> with Three.js particle dynamics, powered by Payments.lk.
+          Choose your relationship, select from <strong>4 Free Animated Cards</strong> or unlock <strong>Exclusive $5 VIP 3D Cards</strong>, powered by Payments.lk.
         </p>
 
         {/* View Switcher: Edit vs Preview */}
@@ -276,7 +358,7 @@ export default function ChristmasCardCreator() {
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.5rem 1rem 1rem', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
             <span style={{ fontSize: '0.85rem', color: '#94a3b8' }}>
-              👁️ Previewing as Recipient (<strong style={{ color: '#00e5ff' }}>{cardData.to}</strong>) &bull; Theme: <strong style={{ color: currentThemeObj.accent }}>{currentThemeObj.name}</strong>
+              👁️ Previewing as Recipient (<strong style={{ color: '#00e5ff' }}>{cardData.to}</strong> &bull; {currentRelObj.icon} {currentRelObj.title}) &bull; Theme: <strong style={{ color: currentThemeObj.accent }}>{currentThemeObj.name}</strong>
             </span>
             <button
               onClick={() => setPreviewTab('edit')}
@@ -309,10 +391,48 @@ export default function ChristmasCardCreator() {
             flexDirection: 'column',
             gap: '1.5rem',
           }}>
+            {/* 1. RELATIONSHIP CATEGORY SELECTOR (Friend, Love, Family, Colleague) */}
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: '0.75rem', marginBottom: '0.9rem' }}>
+                <h2 style={{ fontSize: '1.25rem', color: '#ffffff', margin: 0 }}>
+                  1. Who is this wish for?
+                </h2>
+                <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+                  4 Relationship Types
+                </span>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.5rem' }}>
+                {RELATIONSHIPS.map((rel) => {
+                  const isSelected = relationship === rel.id;
+                  return (
+                    <button
+                      key={rel.id}
+                      type="button"
+                      onClick={() => handleSelectRelationship(rel.id)}
+                      style={{
+                        padding: '10px 4px',
+                        borderRadius: '10px',
+                        border: isSelected ? '2px solid var(--accent)' : '1px solid rgba(255, 255, 255, 0.12)',
+                        background: isSelected ? 'rgba(0, 229, 255, 0.15)' : 'rgba(0, 0, 0, 0.4)',
+                        color: isSelected ? '#00e5ff' : '#cbd5e1',
+                        cursor: 'pointer',
+                        textAlign: 'center',
+                        transition: 'all 0.2s ease',
+                      }}
+                    >
+                      <div style={{ fontSize: '1.3rem', marginBottom: '2px' }}>{rel.icon}</div>
+                      <div style={{ fontSize: '0.75rem', fontWeight: isSelected ? 800 : 600 }}>{rel.title}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 2. CHOOSE 3D CARD THEME */}
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: '0.75rem', marginBottom: '1rem' }}>
-                <h2 style={{ fontSize: '1.3rem', color: '#ffffff', margin: 0 }}>
-                  1. Choose Your 3D Card
+                <h2 style={{ fontSize: '1.25rem', color: '#ffffff', margin: 0 }}>
+                  2. Choose Your 3D Card
                 </h2>
                 <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
                   4 Free &bull; 4 VIP ($5)
@@ -414,21 +534,21 @@ export default function ChristmasCardCreator() {
               </div>
             </div>
 
-            {/* Recipient & Message Inputs */}
-            <h2 style={{ fontSize: '1.3rem', color: '#ffffff', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: '0.75rem', marginTop: '0.5rem', margin: 0 }}>
-              2. Personalize Your Greeting
+            {/* 3. RECIPIENT & PERSONALIZED GREETING */}
+            <h2 style={{ fontSize: '1.25rem', color: '#ffffff', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: '0.75rem', marginTop: '0.3rem', margin: 0 }}>
+              3. Personalize Your Greeting
             </h2>
 
             {/* Recipient Name Input */}
             <div>
               <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.4rem' }}>
-                Recipient Name (Who is this for?) *
+                Recipient Name ({currentRelObj.icon} {currentRelObj.title}) *
               </label>
               <input
                 type="text"
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
-                placeholder="e.g. Sarah, Alex, Mom & Dad, My Team"
+                placeholder={currentRelObj.placeholder}
                 maxLength={40}
                 style={{
                   width: '100%',
@@ -467,13 +587,13 @@ export default function ChristmasCardCreator() {
               />
             </div>
 
-            {/* Preset Message Buttons */}
+            {/* Preset Message Buttons based on Selected Relationship */}
             <div>
               <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.4rem' }}>
-                Quick Preset Messages:
+                {currentRelObj.icon} Preset Messages for {currentRelObj.title}:
               </label>
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                {PRESET_MESSAGES.map((preset, idx) => (
+                {currentRelObj.presets.map((preset, idx) => (
                   <button
                     key={idx}
                     type="button"
@@ -619,8 +739,8 @@ export default function ChristmasCardCreator() {
             ) : (
               /* SHARING HUB */
               <>
-                <h2 style={{ fontSize: '1.3rem', color: '#ffffff', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: '0.75rem', margin: 0 }}>
-                  3. Share Your Gift Card
+                <h2 style={{ fontSize: '1.25rem', color: '#ffffff', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: '0.75rem', margin: 0 }}>
+                  4. Share Your Gift Card
                 </h2>
 
                 {/* Generated Link Box */}

@@ -31,6 +31,34 @@ export default function ChristmasCardViewer({ card }: ChristmasCardViewerProps) 
     setIsOpen(false);
   };
 
+  const getRelationshipGreeting = () => {
+    switch (card.relationship) {
+      case 'love':
+        return <>Merry Christmas, My Dearest Love <span style={{ color: themeStyles.accent }}>{card.to}</span>! ❤️</>;
+      case 'family':
+        return <>Merry Christmas to my Beloved Family, <span style={{ color: themeStyles.accent }}>{card.to}</span>! 🏡</>;
+      case 'colleague':
+        return <>Season&apos;s Greetings & Happy Holidays, <span style={{ color: themeStyles.accent }}>{card.to}</span>! 💼</>;
+      case 'friend':
+      default:
+        return <>Merry Christmas, My Dear Friend <span style={{ color: themeStyles.accent }}>{card.to}</span>! 👫</>;
+    }
+  };
+
+  const getRelationshipSubtitle = () => {
+    switch (card.relationship) {
+      case 'love':
+        return `A Romantic 3D Christmas Wish for My Love`;
+      case 'family':
+        return `A Heartfelt 3D Christmas Wish for My Family`;
+      case 'colleague':
+        return `A Festive 3D Holiday Greeting for My Colleague`;
+      case 'friend':
+      default:
+        return `A 3D Christmas Wish for My Dear Friend`;
+    }
+  };
+
   // Theme styling definitions for all 8 themes
   const themeStyles = {
     cyberpunk: {
@@ -194,7 +222,7 @@ export default function ChristmasCardViewer({ card }: ChristmasCardViewerProps) 
         </div>
 
         <h1 style={{ fontSize: '2.4rem', color: '#ffffff', margin: '0 0 0.3rem 0', lineHeight: 1.2 }}>
-          A 3D Christmas Wish For <span style={{ color: themeStyles.accent }}>{card.to}</span>!
+          {getRelationshipSubtitle()} <span style={{ color: themeStyles.accent }}>{card.to}</span>!
         </h1>
         <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', margin: 0 }}>
           Specially crafted with love by <strong style={{ color: '#ffffff' }}>{card.from}</strong>
@@ -326,7 +354,7 @@ export default function ChristmasCardViewer({ card }: ChristmasCardViewerProps) 
                 marginBottom: '0.3rem',
                 textShadow: '0 2px 12px rgba(0,0,0,0.8)',
               }}>
-                Merry Christmas, <span style={{ color: themeStyles.accent }}>{card.to}</span>!
+                {getRelationshipGreeting()}
               </h2>
 
               <p style={{ fontSize: '0.95rem', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '1.2rem' }}>

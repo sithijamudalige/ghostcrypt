@@ -12,11 +12,14 @@ export type CardThemeType =
   | 'p_snowglobe' 
   | 'p_fireworks';
 
+export type RelationshipType = 'friend' | 'love' | 'family' | 'colleague';
+
 export interface WishCardData {
   to: string;
   from: string;
   message: string;
   theme: CardThemeType;
+  relationship?: RelationshipType;
   music?: boolean;
   isPremium?: boolean;
   paidRef?: string;
@@ -43,6 +46,7 @@ export function encodeWishCard(data: WishCardData): string {
       f: data.from.trim(),
       m: data.message.trim(),
       h: ALL_THEMES.includes(data.theme) ? data.theme : 'cyberpunk',
+      rel: data.relationship || 'friend',
       s: data.music !== false ? 1 : 0,
       p: isPrem ? 1 : 0,
       r: data.paidRef ? data.paidRef.slice(0, 16) : undefined,
@@ -64,12 +68,15 @@ export function decodeWishCard(param: string): WishCardData | null {
 
     const theme = (ALL_THEMES.includes(parsed.h) ? parsed.h : 'cyberpunk') as CardThemeType;
     const isPremium = parsed.p === 1 || isThemePremium(theme);
+    const validRel: RelationshipType[] = ['friend', 'love', 'family', 'colleague'];
+    const relationship = validRel.includes(parsed.rel) ? parsed.rel : 'friend';
 
     return {
       to: parsed.t || 'Dear Friend',
       from: parsed.f || 'Someone Special',
       message: parsed.m || 'Wishing you a joyful and blessed Christmas season!',
       theme,
+      relationship,
       music: parsed.s !== 0,
       isPremium,
       paidRef: parsed.r || undefined,
