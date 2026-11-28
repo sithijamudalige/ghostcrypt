@@ -1,21 +1,51 @@
 // Codec to encode and decode wish card payloads safely in URL query strings
 
+export type CardThemeType = 
+  // 4 Free themes
+  | 'cyberpunk' 
+  | 'snowy' 
+  | 'golden' 
+  | 'cozy'
+  // 4 Premium ($5) 3D themes
+  | 'p_aurora' 
+  | 'p_galaxy' 
+  | 'p_snowglobe' 
+  | 'p_fireworks';
+
 export interface WishCardData {
   to: string;
   from: string;
   message: string;
-  theme: 'cyberpunk' | 'snowy' | 'golden' | 'cozy';
+  theme: CardThemeType;
   music?: boolean;
+  isPremium?: boolean;
+  paidRef?: string;
+}
+
+export const ALL_THEMES: CardThemeType[] = [
+  'cyberpunk', 'snowy', 'golden', 'cozy',
+  'p_aurora', 'p_galaxy', 'p_snowglobe', 'p_fireworks'
+];
+
+export const PREMIUM_THEMES: CardThemeType[] = [
+  'p_aurora', 'p_galaxy', 'p_snowglobe', 'p_fireworks'
+];
+
+export function isThemePremium(theme: string): boolean {
+  return PREMIUM_THEMES.includes(theme as CardThemeType);
 }
 
 export function encodeWishCard(data: WishCardData): string {
   try {
+    const isPrem = isThemePremium(data.theme) || !!data.isPremium;
     const json = JSON.stringify({
       t: data.to.trim(),
       f: data.from.trim(),
       m: data.message.trim(),
-      h: data.theme || 'cyberpunk',
+      h: ALL_THEMES.includes(data.theme) ? data.theme : 'cyberpunk',
       s: data.music !== false ? 1 : 0,
+      p: isPrem ? 1 : 0,
+      r: data.paidRef ? data.paidRef.slice(0, 16) : undefined,
     });
     // URL-safe base64
     const b64 = Buffer.from(json, 'utf-8').toString('base64');
@@ -32,12 +62,17 @@ export function decodeWishCard(param: string): WishCardData | null {
     const jsonStr = Buffer.from(decodedUri, 'base64').toString('utf-8');
     const parsed = JSON.parse(jsonStr);
 
+    const theme = (ALL_THEMES.includes(parsed.h) ? parsed.h : 'cyberpunk') as CardThemeType;
+    const isPremium = parsed.p === 1 || isThemePremium(theme);
+
     return {
       to: parsed.t || 'Dear Friend',
       from: parsed.f || 'Someone Special',
       message: parsed.m || 'Wishing you a joyful and blessed Christmas season!',
-      theme: (['cyberpunk', 'snowy', 'golden', 'cozy'].includes(parsed.h) ? parsed.h : 'cyberpunk') as any,
+      theme,
       music: parsed.s !== 0,
+      isPremium,
+      paidRef: parsed.r || undefined,
     };
   } catch {
     return null;
