@@ -3,14 +3,14 @@ import { NextResponse } from "next/server";
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { theme, to, from, email } = body;
+    const { theme, to, from, email, customApiKey } = body;
 
-    const apiKey = process.env.PAYMENTS_LK_SECRET_KEY;
+    const apiKey = customApiKey || process.env.PAYMENTS_LK_SECRET_KEY;
     const origin = req.headers.get("origin") || "https://netcad.company";
     const ref = `NC_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
-    // If Payments.lk Secret Key is configured, make real API call
-    if (apiKey) {
+    // If Payments.lk Secret Key is provided (from env or entered in checkout)
+    if (apiKey && apiKey.startsWith("sk_")) {
       try {
         const response = await fetch("https://api.payments.lk/v1/checkouts", {
           method: "POST",
@@ -22,7 +22,7 @@ export async function POST(req: Request) {
           body: JSON.stringify({
             amountCents: 150000, // LKR 1,500.00 (~$5 USD)
             currency: "LKR",
-            description: `NETCAD Premium 3D Holiday Card - ${theme}`,
+            description: `NETCAD 3D VIP Holiday Card - ${theme}`,
             customer: {
               email: email || "customer@netcad.company",
               name: from || "Holiday Sender",
@@ -47,20 +47,28 @@ export async function POST(req: Request) {
             orderId: data.id || ref,
             mode: "live",
           });
+        } else {
+          return NextResponse.json({
+            success: false,
+            error: data.message || "Payments.lk returned an error with this API key.",
+          }, { status: 400 });
         }
-      } catch (apiErr) {
+      } catch (apiErr: any) {
         console.error("Payments.lk live API error:", apiErr);
+        return NextResponse.json({
+          success: false,
+          error: apiErr.message || "Failed to connect to Payments.lk API.",
+        }, { status: 502 });
       }
     }
 
-    // Sandbox / Test fallback if API key is not configured or in development
+    // Default Sandbox / Interactive Checkout Simulation
     return NextResponse.json({
       success: true,
       sandbox: true,
-      checkoutUrl: `${origin}/christmas?paid=1&theme=${theme}&ref=SANDBOX_${ref}`,
-      orderId: `SANDBOX_${ref}`,
+      orderId: `SIM_${ref}`,
       mode: "sandbox",
-      message: "Payments.lk sandbox checkout initiated. Add PAYMENTS_LK_SECRET_KEY to .env.local for production processing.",
+      message: "Ready for interactive sandbox checkout simulation.",
     });
   } catch (error: any) {
     console.error("Payments.lk checkout route error:", error);
