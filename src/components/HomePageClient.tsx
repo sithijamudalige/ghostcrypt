@@ -136,6 +136,57 @@ export default function HomePageClient({ initialArticles }: { initialArticles: a
         </Link>
       </div>
 
+      {/* Festive Holiday Cards Promotional Banner */}
+      <div style={{ maxWidth: '1200px', margin: '0 auto 2rem auto', padding: '0 2rem' }}>
+        <div style={{
+          background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(15, 23, 42, 0.9) 50%, rgba(0, 229, 255, 0.12) 100%)',
+          border: '1px solid rgba(239, 68, 68, 0.35)',
+          borderRadius: '16px',
+          padding: '1.25rem 2rem',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '1.2rem',
+          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.4)',
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1.2rem' }}>
+            <div style={{ fontSize: '2.5rem', lineHeight: 1 }}>🎁</div>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem' }}>
+                <span style={{ background: '#ef4444', color: '#fff', fontSize: '0.7rem', fontWeight: 800, padding: '2px 8px', borderRadius: '10px' }}>HOLIDAY SPECIAL</span>
+                <span style={{ color: '#fca5a5', fontSize: '0.85rem', fontWeight: 600 }}>Spread Festive Cheer</span>
+              </div>
+              <h3 style={{ fontSize: '1.25rem', color: '#ffffff', margin: 0, fontWeight: 700 }}>
+                Send an Animated Christmas Wish Card with Holiday Music Chimes!
+              </h3>
+              <p style={{ color: '#94a3b8', fontSize: '0.85rem', margin: '0.25rem 0 0 0' }}>
+                Pick a theme, write a personal message, and share directly to WhatsApp or Email. 100% Free!
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/christmas"
+            style={{
+              background: '#ef4444',
+              color: '#ffffff',
+              fontWeight: 800,
+              fontSize: '0.9rem',
+              padding: '10px 22px',
+              borderRadius: '24px',
+              textDecoration: 'none',
+              boxShadow: '0 0 15px rgba(239, 68, 68, 0.4)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <span>🎄 Create Free Wish Card &rarr;</span>
+          </Link>
+        </div>
+      </div>
+
       <main style={{ width: '100%', padding: '0 2rem' }}>
         {filteredArticles.length === 0 ? (
           <div style={{ textAlign: 'center', marginTop: '4rem' }}>

@@ -75,6 +75,15 @@ export default function ClientNavbar() {
         <Link href="/quizzes" style={getNavLinkStyle('/quizzes')}>
           Quizzes
         </Link>
+        <Link href="/christmas" style={{
+          ...getNavLinkStyle('/christmas'),
+          color: isLinkActive('/christmas') ? '#f87171' : '#fca5a5',
+          background: isLinkActive('/christmas') ? 'rgba(239, 68, 68, 0.2)' : 'rgba(239, 68, 68, 0.08)',
+          border: isLinkActive('/christmas') ? '1px solid #ef4444' : '1px solid rgba(239, 68, 68, 0.35)',
+          boxShadow: isLinkActive('/christmas') ? '0 0 15px rgba(239, 68, 68, 0.4)' : 'none',
+        }}>
+          🎄 Holiday Cards
+        </Link>
         <Link href="/about" style={getNavLinkStyle('/about')}>
           About
         </Link>
