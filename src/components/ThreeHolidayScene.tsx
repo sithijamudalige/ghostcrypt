@@ -57,6 +57,46 @@ export default function ThreeHolidayScene({
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
+    // 3D POP-OUT WISH ENVELOPE / SCROLL (Ascends when isOpen is true)
+    const wishScrollGroup = new THREE.Group();
+    wishScrollGroup.position.set(0, -0.5, 0);
+    wishScrollGroup.scale.set(0.001, 0.001, 0.001);
+    wishScrollGroup.visible = false;
+    rootGroup.add(wishScrollGroup);
+
+    // Golden Parchment Envelope
+    const envelopeGeo = new THREE.BoxGeometry(1.4, 0.9, 0.08);
+    const envelopeMat = new THREE.MeshStandardMaterial({
+      color: 0xfef08a,
+      roughness: 0.25,
+      metalness: 0.8,
+      emissive: 0xfacc15,
+      emissiveIntensity: 0.45,
+    });
+    const envelope = new THREE.Mesh(envelopeGeo, envelopeMat);
+    wishScrollGroup.add(envelope);
+
+    // Red Holiday Wax Seal
+    const sealGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.05, 24);
+    const sealMat = new THREE.MeshStandardMaterial({
+      color: 0xdc2626,
+      roughness: 0.2,
+      emissive: 0xef4444,
+      emissiveIntensity: 0.6,
+    });
+    const seal = new THREE.Mesh(sealGeo, sealMat);
+    seal.rotation.x = Math.PI / 2;
+    seal.position.set(0, 0, 0.05);
+    wishScrollGroup.add(seal);
+
+    // Golden Star on Seal
+    const miniStar = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.08),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xfacc15, emissiveIntensity: 1 })
+    );
+    miniStar.position.set(0, 0, 0.09);
+    wishScrollGroup.add(miniStar);
+
     // Clean-up list for tickers/materials
     const updateCallbacks: Array<(delta: number, elapsed: number) => void> = [];
 
@@ -815,27 +855,16 @@ export default function ThreeHolidayScene({
       window.addEventListener("touchmove", handlePointerMove, { passive: true });
     }
 
-    // Raycaster for clicking 3D model
-    const raycaster = new THREE.Raycaster();
-    const mouse = new THREE.Vector2();
-
-    const handleClick = (e: MouseEvent) => {
+    const handleTriggerOpen = () => {
       if (!onOpenGift || isOpenRef.current) return;
-      const rect = container.getBoundingClientRect();
-      mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      mouse.y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
-
-      raycaster.setFromCamera(mouse, camera);
-      const intersects = raycaster.intersectObjects(rootGroup.children, true);
-      if (intersects.length > 0) {
-        onOpenGift();
-      }
+      onOpenGift();
     };
 
-    container.addEventListener("click", handleClick);
+    container.addEventListener("click", handleTriggerOpen);
 
     // --- 4. RENDER LOOP ---
     let animationFrameId: number;
+    let popProgress = 0;
     const clock = new THREE.Clock();
 
     const animate = () => {
@@ -847,6 +876,29 @@ export default function ThreeHolidayScene({
       // Smooth parallax tilt
       rootGroup.rotation.y += (targetRotationY - rootGroup.rotation.y) * 0.06;
       rootGroup.rotation.x += (targetRotationX - rootGroup.rotation.x) * 0.06;
+
+      // Animate 3D Pop-Out Wish Envelope
+      if (isOpenRef.current) {
+        if (popProgress < 1) {
+          popProgress += 0.035;
+          wishScrollGroup.visible = true;
+          const ease = Math.sin((popProgress * Math.PI) / 2);
+          wishScrollGroup.position.y = -0.5 + ease * 1.9;
+          wishScrollGroup.position.z = ease * 0.9;
+          wishScrollGroup.scale.setScalar(ease * 1.1);
+          wishScrollGroup.rotation.y = ease * Math.PI * 2;
+          wishScrollGroup.rotation.x = -ease * 0.15;
+        } else {
+          wishScrollGroup.rotation.y += 0.015;
+          wishScrollGroup.position.y = 1.4 + Math.sin(elapsed * 3) * 0.06;
+        }
+      } else {
+        if (popProgress > 0) {
+          popProgress = 0;
+          wishScrollGroup.visible = false;
+          wishScrollGroup.scale.set(0.001, 0.001, 0.001);
+        }
+      }
 
       // Run theme-specific 3D animations
       updateCallbacks.forEach((cb) => cb(delta, elapsed));
@@ -876,7 +928,7 @@ export default function ThreeHolidayScene({
         window.removeEventListener("mousemove", handlePointerMove);
         window.removeEventListener("touchmove", handlePointerMove);
       }
-      container.removeEventListener("click", handleClick);
+      container.removeEventListener("click", handleTriggerOpen);
       resizeObserver.disconnect();
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
