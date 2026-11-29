@@ -1,79 +1,62 @@
 import { NextResponse } from "next/server";
+import { PaymentsLk } from "@payments-lk/node";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { theme, to, from, email, customApiKey } = body;
+    const { theme, to, from, customApiKey } = body;
 
     const apiKey = customApiKey || process.env.PAYMENTS_LK_SECRET_KEY;
     const origin = req.headers.get("origin") || "https://netcad.company";
-    const ref = `NC_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    const orderRef = `NC_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
 
-    // If Payments.lk Secret Key is provided (from env or entered in checkout)
-    if (apiKey && apiKey.startsWith("sk_")) {
+    // If Payments.lk Secret Key (sk_test_... or sk_live_...) is available
+    if (apiKey && (apiKey.startsWith("sk_test_") || apiKey.startsWith("sk_live_"))) {
       try {
-        const response = await fetch("https://api.payments.lk/v1/checkouts", {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${apiKey}`,
-            "Content-Type": "application/json",
-            "Idempotency-Key": ref,
-          },
-          body: JSON.stringify({
-            amountCents: 150000, // LKR 1,500.00 (~$5 USD)
-            currency: "LKR",
-            description: `NETCAD 3D VIP Holiday Card - ${theme}`,
-            customer: {
-              email: email || "customer@netcad.company",
-              name: from || "Holiday Sender",
-            },
-            metadata: {
-              theme,
-              to,
-              from,
-              ref,
-            },
-            returnUrl: `${origin}/christmas?paid=1&theme=${theme}&ref=${ref}`,
+        const lk = new PaymentsLk(apiKey);
+        const checkout = await lk.checkouts.create(
+          {
+            amountCents: 150_000, // LKR 1,500.00 (~$5.00 USD)
+            description: `NETCAD 3D VIP Card (${theme.replace("p_", "")}) for ${to || "Friend"}`,
+            reference: orderRef,
+            successUrl: `${origin}/christmas?paid=1&theme=${theme}&ref=${orderRef}`,
             cancelUrl: `${origin}/christmas?status=cancelled`,
-          }),
-        });
+          },
+          { idempotencyKey: orderRef }
+        );
 
-        const data = await response.json();
-
-        if (response.ok && (data.checkoutUrl || data.url)) {
+        if (checkout && checkout.url) {
           return NextResponse.json({
             success: true,
-            checkoutUrl: data.checkoutUrl || data.url,
-            orderId: data.id || ref,
-            mode: "live",
+            checkoutUrl: checkout.url,
+            orderId: checkout.id,
+            mode: apiKey.startsWith("sk_live_") ? "live" : "test",
           });
         } else {
           return NextResponse.json({
             success: false,
-            error: data.message || "Payments.lk returned an error with this API key.",
+            error: "Failed to generate checkout URL from Payments.lk.",
           }, { status: 400 });
         }
       } catch (apiErr: any) {
-        console.error("Payments.lk live API error:", apiErr);
+        console.error("Payments.lk official SDK error:", apiErr);
         return NextResponse.json({
           success: false,
-          error: apiErr.message || "Failed to connect to Payments.lk API.",
-        }, { status: 502 });
+          error: apiErr.message || "Payments.lk rejected the request. Please verify your secret key.",
+        }, { status: 400 });
       }
     }
 
-    // Default Sandbox / Interactive Checkout Simulation
+    // If no key is set yet, return prompt indicating secret key is required
     return NextResponse.json({
-      success: true,
-      sandbox: true,
-      orderId: `SIM_${ref}`,
-      mode: "sandbox",
-      message: "Ready for interactive sandbox checkout simulation.",
+      success: false,
+      needsKey: true,
+      message: "Please enter your Payments.lk Secret Key (sk_test_... or sk_live_...) from app.payments.lk/admin/developers.",
     });
   } catch (error: any) {
     console.error("Payments.lk checkout route error:", error);
     return NextResponse.json(
-      { error: "Failed to initiate payment checkout" },
+      { error: error.message || "Failed to initiate payment checkout" },
       { status: 500 }
     );
   }
