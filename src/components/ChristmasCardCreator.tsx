@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { WishCardData, CardThemeType, RelationshipType, encodeWishCard, isThemePremium } from "@/lib/wishCardCodec";
 import ChristmasCardViewer from "@/components/ChristmasCardViewer";
-import PaymentsLkModal from "@/components/PaymentsLkModal";
+import DodoCheckoutModal from "@/components/DodoCheckoutModal";
 import ThreeHolidayScene from "@/components/ThreeHolidayScene";
 
 export interface RelationshipOption {
@@ -307,7 +307,7 @@ export default function ChristmasCardCreator() {
           Send a Viral <span style={{ color: 'var(--accent)' }}>3D Animated Christmas Card</span>
         </h1>
         <p style={{ color: 'var(--text-secondary)', fontSize: '1.05rem', maxWidth: '680px', margin: '0 auto', lineHeight: 1.6 }}>
-          Choose your relationship, select from <strong>4 Free Animated Cards</strong> or unlock <strong>Exclusive $5 VIP 3D Cards</strong>, powered by Payments.lk.
+          Choose your relationship, select from <strong>4 Free Animated Cards</strong> or unlock <strong>Exclusive $5 VIP 3D Cards</strong>, powered by Dodo Payments.
         </p>
 
         {/* View Switcher: Edit vs Preview */}
@@ -484,7 +484,7 @@ export default function ChristmasCardCreator() {
               <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#fbbf24', marginBottom: '0.5rem', letterSpacing: '0.5px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span>👑 4 PREMIUM 3D THREE.JS THEMES ($5 EACH)</span>
                 <span style={{ fontSize: '0.7rem', color: '#f59e0b', background: 'rgba(251, 191, 36, 0.15)', padding: '2px 8px', borderRadius: '10px' }}>
-                  Payments.lk
+                  Dodo Payments
                 </span>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
@@ -714,7 +714,7 @@ export default function ChristmasCardCreator() {
                   {currentThemeObj.name} is a VIP $5 Card
                 </h3>
                 <p style={{ fontSize: '0.85rem', color: '#cbd5e1', margin: '0 0 1.2rem 0' }}>
-                  Unlock ultra-dense 3D Three.js particle dynamics, celestial animations, and high-fidelity chimes with Payments.lk.
+                  Unlock ultra-dense 3D Three.js particle dynamics, celestial animations, and high-fidelity chimes with Dodo Payments.
                 </p>
                 <button
                   onClick={() => setShowPaymentModal(true)}
@@ -733,7 +733,7 @@ export default function ChristmasCardCreator() {
                     gap: '0.5rem',
                   }}
                 >
-                  <span>🔒 Unlock with Payments.lk ($5.00)</span>
+                  <span>🔒 Unlock with Dodo Payments ($5.00)</span>
                 </button>
               </div>
             ) : (
@@ -914,9 +914,9 @@ export default function ChristmasCardCreator() {
         </div>
       )}
 
-      {/* PAYMENTS.LK CHECKOUT MODAL */}
+      {/* DODO PAYMENTS CHECKOUT MODAL */}
       {showPaymentModal && (
-        <PaymentsLkModal
+        <DodoCheckoutModal
           theme={theme}
           themeName={currentThemeObj.name}
           themeIcon={currentThemeObj.icon}
