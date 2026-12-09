@@ -1,5 +1,13 @@
 import React from 'react';
 import Link from 'next/link';
+import { buildPageMetadata } from '@/lib/seo';
+
+export const metadata = buildPageMetadata({
+  title: 'Why Client-Side Security is the Future of Web Apps | NETCAD',
+  description: 'Explore zero-knowledge client-side cryptography using the Web Crypto API so sensitive passwords and keys never leave the user browser.',
+  path: '/blog/client-side-security',
+  type: 'article',
+});
 
 export default function ArticleTwo() {
   return (
@@ -8,8 +16,8 @@ export default function ArticleTwo() {
       <div className="orb orb-2"></div>
       
       <main className="glass-panel legal-panel" style={{ marginTop: '2rem', marginBottom: '4rem' }}>
-        <Link href="/blog" style={{ color: 'var(--accent)', textDecoration: 'none', display: 'inline-block', marginBottom: '2rem' }}>
-          &larr; Back to Blog
+        <Link href="/" style={{ color: 'var(--accent)', textDecoration: 'none', display: 'inline-block', marginBottom: '2rem' }}>
+          &larr; Back to Home
         </Link>
         
         <h1>Why Client-Side Security is the Future of Web Apps</h1>

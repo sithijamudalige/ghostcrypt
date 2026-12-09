@@ -1,5 +1,13 @@
 import React from 'react';
 import Link from 'next/link';
+import { buildPageMetadata } from '@/lib/seo';
+
+export const metadata = buildPageMetadata({
+  title: 'Understanding AES-256-GCM: The Gold Standard of Encryption | NETCAD',
+  description: 'Learn how AES-256-GCM authenticated encryption protects confidentiality and integrity in modern web security and network communications.',
+  path: '/blog/what-is-aes-encryption',
+  type: 'article',
+});
 
 export default function ArticleOne() {
   return (
@@ -8,8 +16,8 @@ export default function ArticleOne() {
       <div className="orb orb-2"></div>
       
       <main className="glass-panel legal-panel" style={{ marginTop: '2rem', marginBottom: '4rem' }}>
-        <Link href="/blog" style={{ color: 'var(--accent)', textDecoration: 'none', display: 'inline-block', marginBottom: '2rem' }}>
-          &larr; Back to Blog
+        <Link href="/" style={{ color: 'var(--accent)', textDecoration: 'none', display: 'inline-block', marginBottom: '2rem' }}>
+          &larr; Back to Home
         </Link>
         
         <h1>Understanding AES-256-GCM: The Gold Standard of Encryption</h1>

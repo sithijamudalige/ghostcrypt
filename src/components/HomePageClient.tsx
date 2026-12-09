@@ -4,12 +4,22 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ArticleMetricsBadge from "@/components/ArticleMetricsBadge";
+import { trackEvent } from "@/lib/analytics";
 
 export default function HomePageClient({ initialArticles }: { initialArticles: any[] }) {
   const [articles] = useState<any[]>(initialArticles);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("Discover");
   const router = useRouter();
+
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (q.length < 3) return;
+    const timer = setTimeout(() => {
+      trackEvent("internal_search", { search_term: q });
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && localStorage.getItem('is_logging_in') === 'true') {
@@ -136,56 +146,72 @@ export default function HomePageClient({ initialArticles }: { initialArticles: a
         </Link>
       </div>
 
-      {/* Festive Holiday Cards Promotional Banner */}
-      <div style={{ maxWidth: '1200px', margin: '0 auto 2rem auto', padding: '0 2rem' }}>
+      {/* Educational Hero & Learning Pathways */}
+      <section style={{ maxWidth: '1300px', margin: '0 auto 2rem auto', padding: '0 2rem' }}>
         <div style={{
-          background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(15, 23, 42, 0.9) 50%, rgba(0, 229, 255, 0.12) 100%)',
-          border: '1px solid rgba(239, 68, 68, 0.35)',
-          borderRadius: '16px',
-          padding: '1.25rem 2rem',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '1.2rem',
-          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.4)',
+          background: 'linear-gradient(135deg, rgba(10, 17, 40, 0.92) 0%, rgba(15, 23, 42, 0.95) 60%, rgba(0, 229, 255, 0.1) 100%)',
+          border: '1px solid rgba(0, 229, 255, 0.3)',
+          borderRadius: '18px',
+          padding: '2rem',
+          boxShadow: '0 8px 30px rgba(0, 0, 0, 0.45)',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.2rem' }}>
-            <div style={{ fontSize: '2.5rem', lineHeight: 1 }}>🎁</div>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem' }}>
-                <span style={{ background: '#ef4444', color: '#fff', fontSize: '0.7rem', fontWeight: 800, padding: '2px 8px', borderRadius: '10px' }}>HOLIDAY SPECIAL</span>
-                <span style={{ color: '#fca5a5', fontSize: '0.85rem', fontWeight: 600 }}>Spread Festive Cheer</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem', marginBottom: '1.5rem' }}>
+            <div style={{ maxWidth: '720px' }}>
+              <div style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--accent)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '0.4rem' }}>
+                NETCAD &bull; Learn Today. Engineer Tomorrow.
               </div>
-              <h3 style={{ fontSize: '1.25rem', color: '#ffffff', margin: 0, fontWeight: 700 }}>
-                Send an Animated Christmas Wish Card with Holiday Music Chimes!
-              </h3>
-              <p style={{ color: '#94a3b8', fontSize: '0.85rem', margin: '0.25rem 0 0 0' }}>
-                Pick a theme, write a personal message, and share directly to WhatsApp or Email. 100% Free!
+              <h1 style={{ fontSize: '2.1rem', color: '#ffffff', margin: '0 0 0.6rem 0', lineHeight: 1.2 }}>
+                Free Networking Education, CCNA 200-301 Training &amp; Practical IT Labs
+              </h1>
+              <p style={{ color: '#cbd5e1', fontSize: '1rem', margin: 0, lineHeight: 1.6 }}>
+                Master enterprise switching, routing, cybersecurity, and Python data telemetry with original step-by-step tutorials, downloadable Cisco Packet Tracer (<code style={{ color: 'var(--accent)' }}>.pkt</code>) topologies, PDF configuration guides, and interactive quizzes.
               </p>
             </div>
+            <div style={{ display: 'flex', gap: '0.85rem', flexWrap: 'wrap' }}>
+              <Link href="/labs" style={{ background: 'var(--accent)', color: '#000', fontWeight: 800, fontSize: '0.92rem', padding: '11px 22px', borderRadius: '10px', textDecoration: 'none' }}>
+                Explore Hands-On Labs &rarr;
+              </Link>
+              <Link href="/quizzes" style={{ background: 'rgba(255,255,255,0.08)', color: '#fff', border: '1px solid rgba(255,255,255,0.2)', fontWeight: 700, fontSize: '0.92rem', padding: '11px 20px', borderRadius: '10px', textDecoration: 'none' }}>
+                Practice Quizzes
+              </Link>
+            </div>
           </div>
-          <Link
-            href="/christmas"
-            style={{
-              background: '#ef4444',
-              color: '#ffffff',
-              fontWeight: 800,
-              fontSize: '0.9rem',
-              padding: '10px 22px',
-              borderRadius: '24px',
-              textDecoration: 'none',
-              boxShadow: '0 0 15px rgba(239, 68, 68, 0.4)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <span>🎄 Create Free Wish Card &rarr;</span>
-          </Link>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
+            <div
+              onClick={() => setActiveCategory('Networking')}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => e.key === 'Enter' && setActiveCategory('Networking')}
+              style={{ background: 'rgba(0,0,0,0.35)', border: '1px solid rgba(0, 229, 255, 0.2)', borderRadius: '12px', padding: '1rem', cursor: 'pointer' }}
+            >
+              <div style={{ fontWeight: 800, color: 'var(--accent)', fontSize: '0.95rem', marginBottom: '0.25rem' }}>1. CCNA 200-301 &amp; Routing</div>
+              <div style={{ fontSize: '0.82rem', color: '#94a3b8', lineHeight: 1.45 }}>VLANs, VTP, STP, EtherChannel, ROAS, Inter-VLAN &amp; Static Routing guides.</div>
+            </div>
+
+            <Link href="/labs" style={{ background: 'rgba(0,0,0,0.35)', border: '1px solid rgba(0, 229, 255, 0.2)', borderRadius: '12px', padding: '1rem', textDecoration: 'none' }}>
+              <div style={{ fontWeight: 800, color: '#38bdf8', fontSize: '0.95rem', marginBottom: '0.25rem' }}>2. Practical Cisco Labs (.pkt)</div>
+              <div style={{ fontSize: '0.82rem', color: '#94a3b8', lineHeight: 1.45 }}>Downloadable topologies, CLI verification checklists &amp; PDF workbooks.</div>
+            </Link>
+
+            <Link href="/blog/what-is-aes-encryption" style={{ background: 'rgba(0,0,0,0.35)', border: '1px solid rgba(0, 229, 255, 0.2)', borderRadius: '12px', padding: '1rem', textDecoration: 'none' }}>
+              <div style={{ fontWeight: 800, color: '#a855f7', fontSize: '0.95rem', marginBottom: '0.25rem' }}>3. Cybersecurity &amp; Encryption</div>
+              <div style={{ fontSize: '0.82rem', color: '#94a3b8', lineHeight: 1.45 }}>Firewalls, AES-256-GCM cryptography &amp; client-side privacy architecture.</div>
+            </Link>
+
+            <div
+              onClick={() => setActiveCategory('Data Science')}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => e.key === 'Enter' && setActiveCategory('Data Science')}
+              style={{ background: 'rgba(0,0,0,0.35)', border: '1px solid rgba(0, 229, 255, 0.2)', borderRadius: '12px', padding: '1rem', cursor: 'pointer' }}
+            >
+              <div style={{ fontWeight: 800, color: '#10b981', fontSize: '0.95rem', marginBottom: '0.25rem' }}>4. Data Science &amp; AI</div>
+              <div style={{ fontSize: '0.82rem', color: '#94a3b8', lineHeight: 1.45 }}>Python telemetry notebooks, machine learning, big data &amp; AI foundations.</div>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
 
       <main style={{ width: '100%', padding: '0 2rem' }}>
         {filteredArticles.length === 0 ? (
@@ -315,50 +341,42 @@ export default function HomePageClient({ initialArticles }: { initialArticles: a
                 </Link>
               );
 
-              // Inject the Weather widget right after the featured article (index 0)
+              // Inject an Educational Lab & Quiz Spotlight right after the featured article (index 0)
               if (index === 0) {
                 return (
-                  <React.Fragment key="weather-injection">
+                  <React.Fragment key="lab-spotlight">
                     {articleCard}
                     <div style={{ 
                       gridColumn: 'span 1', 
                       gridRow: 'span 1', 
-                      background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)', 
+                      background: 'linear-gradient(135deg, #0f172a 0%, #082f49 100%)', 
                       borderRadius: '16px', 
                       padding: '1.5rem', 
                       color: 'white',
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'space-between',
-                      border: '1px solid #333',
+                      border: '1px solid rgba(0, 229, 255, 0.35)',
                       boxShadow: '0 4px 12px rgba(0,0,0,0.5)'
                     }}>
                       <div>
-                        <p style={{ fontSize: '0.9rem', color: '#94a3b8', fontWeight: 600, display: 'flex', justifyContent: 'space-between' }}>
-                          <span>{days[currentTime.getDay()]}, {months[currentTime.getMonth()]} {currentTime.getDate()}</span>
-                          <span>📍 Hanthana</span>
+                        <p style={{ fontSize: '0.78rem', color: 'var(--accent)', fontWeight: 800, letterSpacing: '0.8px', textTransform: 'uppercase', marginBottom: '0.5rem' }}>
+                          HANDS-ON CCNA PRACTICE
                         </p>
-                        <h1 style={{ fontSize: '3rem', margin: '1rem 0 0 0', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                          23° <span style={{ fontSize: '2rem' }}>⛅</span>
-                        </h1>
-                        <p style={{ color: '#94a3b8', fontSize: '0.9rem', marginTop: '0.5rem' }}>Partly cloudy. High 26° Low 18°.</p>
+                        <h2 style={{ fontSize: '1.35rem', margin: '0 0 0.6rem 0', lineHeight: 1.3, color: '#fff' }}>
+                          13 Free Packet Tracer &amp; Python Telemetry Labs
+                        </h2>
+                        <p style={{ color: '#cbd5e1', fontSize: '0.88rem', lineHeight: 1.55, margin: 0 }}>
+                          Download .pkt topologies, PDF CLI configuration guides, and Jupyter Notebooks, then test your skills with CCNA quizzes.
+                        </p>
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1rem' }}>
-                        <div style={{ textAlign: 'center' }}>
-                          <p style={{ fontSize: '0.8rem', color: '#94a3b8' }}>12 PM</p>
-                          <p style={{ fontSize: '1.2rem', margin: '0.2rem 0' }}>☀️</p>
-                          <p style={{ fontSize: '0.9rem', fontWeight: 600 }}>25°</p>
-                        </div>
-                        <div style={{ textAlign: 'center' }}>
-                          <p style={{ fontSize: '0.8rem', color: '#94a3b8' }}>3 PM</p>
-                          <p style={{ fontSize: '1.2rem', margin: '0.2rem 0' }}>⛅</p>
-                          <p style={{ fontSize: '0.9rem', fontWeight: 600 }}>24°</p>
-                        </div>
-                        <div style={{ textAlign: 'center' }}>
-                          <p style={{ fontSize: '0.8rem', color: '#94a3b8' }}>6 PM</p>
-                          <p style={{ fontSize: '1.2rem', margin: '0.2rem 0' }}>☁️</p>
-                          <p style={{ fontSize: '0.9rem', fontWeight: 600 }}>21°</p>
-                        </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginTop: '1rem' }}>
+                        <Link href="/labs" style={{ background: 'var(--accent)', color: '#000', padding: '9px 14px', borderRadius: '8px', fontWeight: 800, fontSize: '0.85rem', textDecoration: 'none', textAlign: 'center' }}>
+                          Open Hands-On Labs &rarr;
+                        </Link>
+                        <Link href="/quizzes" style={{ background: 'rgba(255,255,255,0.08)', color: '#fff', padding: '8px 14px', borderRadius: '8px', fontWeight: 600, fontSize: '0.85rem', textDecoration: 'none', textAlign: 'center', border: '1px solid rgba(255,255,255,0.15)' }}>
+                          Take CCNA Quizzes &rarr;
+                        </Link>
                       </div>
                     </div>
                   </React.Fragment>

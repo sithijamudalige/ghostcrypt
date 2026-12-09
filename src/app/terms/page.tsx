@@ -1,11 +1,12 @@
 import React from 'react';
 import Link from 'next/link';
-import { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: 'Terms of Service | NETCAD',
-  description: 'Terms of Service and Usage Conditions for NETCAD (netcad.company).',
-};
+  description: 'Terms of Service and Usage Conditions for NETCAD (www.netcad.company).',
+  path: '/terms',
+});
 
 export default function TermsOfService() {
   return (
@@ -19,12 +20,12 @@ export default function TermsOfService() {
         </Link>
         
         <h1 style={{ fontSize: '2.5rem', color: 'var(--accent)', marginBottom: '0.5rem' }}>Terms of Service</h1>
-        <p className="subtitle" style={{ marginBottom: '2rem' }}>Last updated: October 2026</p>
+        <p className="subtitle" style={{ marginBottom: '2rem' }}>Last updated: December 2026</p>
         
         <section className="content-section" style={{ background: 'transparent', border: 'none', padding: 0, lineHeight: 1.8 }}>
           <h2>1. Acceptance of Terms</h2>
           <p>
-            By accessing or using <strong>NETCAD</strong> (the "Service", hosted at <a href="https://netcad.company" style={{ color: 'var(--accent)' }}>netcad.company</a>), you agree to comply with and be bound by these Terms of Service. If you do not agree to these terms, please do not use the website.
+            By accessing or using <strong>NETCAD</strong> (the &quot;Service&quot;, hosted at <a href="https://www.netcad.company" style={{ color: 'var(--accent)' }}>https://www.netcad.company</a>), you agree to comply with and be bound by these Terms of Service. If you do not agree to these terms, please do not use the website.
           </p>
 
           <h2>2. Description of Educational Services</h2>

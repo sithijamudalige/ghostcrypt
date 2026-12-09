@@ -62,7 +62,7 @@ export default function ClientNavbar() {
   return (
     <nav className="navbar">
       <Link href="/" className="navbar-logo">
-        <img src="/netcad-logo.jpg" alt="NETCAD Logo" style={{ height: '40px', borderRadius: '6px' }} />
+        <img src="/netcad-logo.jpg" alt="NETCAD Logo" width={40} height={40} style={{ height: '40px', width: '40px', borderRadius: '6px', objectFit: 'cover' }} />
         NETCAD
       </Link>
       <div className="navbar-links" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>

@@ -22,6 +22,12 @@ export default function AdminOverview() {
         <p style={{ marginBottom: '2rem' }}>View live quiz results from students across the platform.</p>
         <Link href="/admin/results" className="primary" style={{ padding: '0.8rem 1.5rem', borderRadius: '8px', textDecoration: 'none', display: 'inline-block' }}>Go to Results</Link>
       </div>
+
+      <div className="content-section" style={{ margin: 0 }}>
+        <h2 style={{ color: 'var(--accent)' }}>SEO &amp; Growth Monitor</h2>
+        <p style={{ marginBottom: '2rem' }}>Audit published articles, labs, sitemap readiness, and analytics status.</p>
+        <Link href="/admin/seo" className="primary" style={{ padding: '0.8rem 1.5rem', borderRadius: '8px', textDecoration: 'none', display: 'inline-block' }}>Open SEO Monitor</Link>
+      </div>
     </div>
   );
 }

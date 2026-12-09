@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
+import { trackEvent } from '@/lib/analytics';
 
 interface DownloadItem {
   label: string;
@@ -266,7 +267,8 @@ export default function LabsClientView({ initialLabs }: LabsClientViewProps) {
                             key={i} 
                             href={dl.url} 
                             target="_blank" 
-                            rel="noopener noreferrer" 
+                            rel="noopener noreferrer"
+                            onClick={() => trackEvent('resource_download', { lab_id: lab.id, lab_title: lab.title, file_type: dl.type })}
                             style={{ 
                               display: 'flex', 
                               alignItems: 'center', 
@@ -290,26 +292,40 @@ export default function LabsClientView({ initialLabs }: LabsClientViewProps) {
                     </>
                   )}
 
-                  {lab.matchedArticle ? (
-                    <Link 
-                      href={`/blog/${lab.matchedArticle.id}`} 
-                      style={{ 
-                        color: 'var(--accent)', 
-                        textDecoration: 'none', 
-                        fontWeight: 'bold', 
-                        display: 'inline-flex', 
-                        alignItems: 'center', 
-                        gap: '0.5rem',
-                        fontSize: '0.95rem'
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+                    <Link
+                      href={`/labs/${lab.id}`}
+                      style={{
+                        color: '#fff',
+                        background: 'rgba(0, 229, 255, 0.12)',
+                        border: '1px solid rgba(0, 229, 255, 0.35)',
+                        padding: '6px 12px',
+                        borderRadius: '6px',
+                        fontSize: '0.85rem',
+                        fontWeight: 700,
+                        textDecoration: 'none',
                       }}
                     >
-                      Read Full Configuration Guide &rarr;
+                      Open Lab Guide &rarr;
                     </Link>
-                  ) : (
-                    <span style={{ color: '#94a3b8', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
-                      ✓ Verified Lab Configuration
-                    </span>
-                  )}
+
+                    {lab.matchedArticle && (
+                      <Link 
+                        href={`/blog/${lab.matchedArticle.id}`} 
+                        style={{ 
+                          color: 'var(--accent)', 
+                          textDecoration: 'none', 
+                          fontWeight: 'bold', 
+                          display: 'inline-flex', 
+                          alignItems: 'center', 
+                          gap: '0.4rem',
+                          fontSize: '0.88rem'
+                        }}
+                      >
+                        Read Tutorial &rarr;
+                      </Link>
+                    )}
+                  </div>
                 </div>
               </div>
             );

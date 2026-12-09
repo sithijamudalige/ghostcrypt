@@ -1,16 +1,19 @@
 import React from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
-import { Metadata } from 'next';
 import LabsClientView from '@/components/LabsClientView';
+import JsonLd from '@/components/JsonLd';
+import { buildPageMetadata, canonicalUrl } from '@/lib/seo';
+import { LAB_CURRICULUM } from '@/lib/labGuides';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: 'Hands-On Labs & Cisco Packet Tracer Downloads | NETCAD',
   description: 'Download verified Cisco Packet Tracer (.pkt) labs, configuration PDF workbooks, and Jupyter Notebooks for hands-on networking and telemetry practice.',
-};
+  path: '/labs',
+});
 
 interface DownloadItem {
   label: string;
@@ -148,12 +151,22 @@ export default async function LabsIndex() {
     created_at: lab.created_at,
     profiles: lab.profiles,
     downloads: extractDownloads(lab.content),
-    description: extractDescription(lab.content),
+    description: LAB_CURRICULUM[lab.id]?.introduction || extractDescription(lab.content),
     matchedArticle: findMatchingArticle(lab.title, articlesList) || null,
   }));
 
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: canonicalUrl("/") },
+      { "@type": "ListItem", position: 2, name: "Hands-On Labs", item: canonicalUrl("/labs") },
+    ],
+  };
+
   return (
     <main style={{ marginTop: '2rem', marginBottom: '4rem', padding: '0 2rem', maxWidth: '1400px', margin: '2rem auto' }}>
+      <JsonLd data={breadcrumbSchema} />
       <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
         <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>Hands-On Networking & Telemetry Labs</h1>
         <p className="subtitle" style={{ fontSize: '1.2rem', margin: '0 auto', maxWidth: '800px', lineHeight: 1.6 }}>

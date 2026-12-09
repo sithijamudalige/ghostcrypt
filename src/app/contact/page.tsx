@@ -1,9 +1,11 @@
 import Link from 'next/link';
+import { buildPageMetadata } from '@/lib/seo';
 
-export const metadata = {
+export const metadata = buildPageMetadata({
   title: 'Contact Us | NETCAD',
-  description: 'Get in touch with the NETCAD team.',
-};
+  description: 'Get in touch with the NETCAD team for networking lab support, tutorial feedback, or partnership inquiries.',
+  path: '/contact',
+});
 
 export default function ContactPage() {
   return (

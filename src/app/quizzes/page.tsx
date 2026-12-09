@@ -1,15 +1,16 @@
 import React from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
-import { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: 'Networking & CCNA Practice Quizzes | NETCAD',
   description: 'Test your knowledge on Inter-VLAN Routing, 802.1Q trunking, and EtherChannel with interactive CCNA practice quizzes.',
-};
+  path: '/quizzes',
+});
 
 export default async function QuizzesIndex() {
   const { data: quizzes } = await supabase

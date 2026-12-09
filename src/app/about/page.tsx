@@ -1,10 +1,11 @@
 import Link from 'next/link';
-import { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: 'About Us & Editorial Standards | NETCAD',
   description: 'Learn about NETCAD, our founder Sithija Mudalige, our hands-on engineering lab philosophy, and our editorial standards.',
-};
+  path: '/about',
+});
 
 export default function AboutPage() {
   return (
@@ -44,7 +45,10 @@ export default function AboutPage() {
             <strong>Authentic Technical Depth:</strong> We do not publish thin definitions or automated summaries. Our articles include ASCII network topology diagrams, genuine Cisco IOS CLI syntax, command verification outputs (<code style={{ color: '#38bdf8' }}>show ip route</code>, <code style={{ color: '#38bdf8' }}>show etherchannel summary</code>), and architectural trade-off comparisons.
           </li>
           <li style={{ marginBottom: '0.8rem' }}>
-            <strong>Open & Free Education:</strong> All lab downloads, configuration PDF workbooks, and core tutorials are 100% free for students, network administrators, and certification candidates worldwide.
+            <strong>Open &amp; Free Education:</strong> All lab downloads, configuration PDF workbooks, and core tutorials are 100% free for students, network administrators, and certification candidates worldwide.
+          </li>
+          <li style={{ marginBottom: '0.8rem' }}>
+            <strong>Technical Review &amp; Standards Alignment:</strong> Protocol behavior, timers, and CLI commands are cross-checked against official Cisco IOS documentation, IEEE 802.1Q / 802.1D / 802.3ad specifications, and IETF RFCs before publication.
           </li>
         </ul>
 

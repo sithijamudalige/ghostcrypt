@@ -1,5 +1,13 @@
 import React from 'react';
 import Link from 'next/link';
+import { buildPageMetadata } from '@/lib/seo';
+
+export const metadata = buildPageMetadata({
+  title: 'The Ultimate Guide to Protecting Your Privacy Online in 2026 | NETCAD',
+  description: 'Practical cybersecurity habits for protecting your online privacy: encryption, DNS security, password hygiene, and browser hardening.',
+  path: '/blog/protecting-privacy-online',
+  type: 'article',
+});
 
 export default function ArticleThree() {
   return (
@@ -8,8 +16,8 @@ export default function ArticleThree() {
       <div className="orb orb-2"></div>
       
       <main className="glass-panel legal-panel" style={{ marginTop: '2rem', marginBottom: '4rem' }}>
-        <Link href="/blog" style={{ color: 'var(--accent)', textDecoration: 'none', display: 'inline-block', marginBottom: '2rem' }}>
-          &larr; Back to Blog
+        <Link href="/" style={{ color: 'var(--accent)', textDecoration: 'none', display: 'inline-block', marginBottom: '2rem' }}>
+          &larr; Back to Home
         </Link>
         
         <h1>The Ultimate Guide to Protecting Your Privacy Online in 2026</h1>
