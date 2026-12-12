@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { supabase } from "@/lib/supabase";
 
 export default function AdminResults() {
   const [results, setResults] = useState<any[]>([]);
@@ -11,11 +10,11 @@ export default function AdminResults() {
   }, []);
 
   const fetchResults = async () => {
-    const { data } = await supabase
-      .from('quiz_results')
-      .select('*, profiles(full_name, email), quizzes(title)')
-      .order('created_at', { ascending: false });
-    if (data) setResults(data);
+    const res = await fetch('/api/admin/results', { cache: 'no-store' });
+    if (res.ok) {
+      const json = await res.json();
+      setResults(json.results || []);
+    }
   };
 
   return (

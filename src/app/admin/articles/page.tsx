@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { supabase } from "@/lib/supabase";
 import dynamic from "next/dynamic";
 import rehypeRaw from "rehype-raw";
 
@@ -24,18 +23,25 @@ export default function AdminArticles() {
   }, []);
 
   const fetchAllArticles = async () => {
-    const { data } = await supabase.from('articles').select('*, profiles(email)').order('created_at', { ascending: false });
-    if (data) setAllArticles(data);
+    const res = await fetch('/api/admin/articles', { cache: 'no-store' });
+    if (res.ok) {
+      const json = await res.json();
+      setAllArticles(json.articles || []);
+    }
   };
 
   const deleteArticle = async (id: string) => {
     if (!confirm("Are you sure you want to permanently delete this article?")) return;
-    await supabase.from('articles').delete().eq('id', id);
+    await fetch(`/api/admin/articles?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
     fetchAllArticles();
   };
 
   const updateArticleStatus = async (id: string, newStatus: string) => {
-    await supabase.from('articles').update({ status: newStatus }).eq('id', id);
+    await fetch('/api/admin/articles', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, status: newStatus }),
+    });
     fetchAllArticles();
   };
 
@@ -48,20 +54,19 @@ export default function AdminArticles() {
     window.scrollTo(0, document.body.scrollHeight);
   };
 
-  const getSafeStorageKey = (originalName: string) => {
-    const lastDot = originalName.lastIndexOf('.');
-    const base = lastDot !== -1 ? originalName.substring(0, lastDot) : originalName;
-    const ext = lastDot !== -1 ? originalName.substring(lastDot + 1) : '';
-
-    const cleanBase = base
-      .replace(/[—–]/g, '-')
-      .replace(/[^a-zA-Z0-9_\-]/g, '_')
-      .replace(/_+/g, '_')
-      .replace(/^_+|_+$/g, '');
-
-    const cleanExt = ext.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
-    const prefix = Math.random().toString(36).substring(2, 10);
-    return `${prefix}_${cleanBase || 'upload'}.${cleanExt}`;
+  const uploadToServer = async (file: File, bucket: "article_images" | "labs") => {
+    const fd = new FormData();
+    fd.append("bucket", bucket);
+    fd.append("file", file);
+    const res = await fetch("/api/admin/upload", {
+      method: "POST",
+      body: fd,
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      throw new Error(json.error || "Upload failed");
+    }
+    return json as { publicUrl: string; fileName: string };
   };
 
   const uploadArticleImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -69,14 +74,12 @@ export default function AdminArticles() {
     if (!file) return;
     setIsPublishingArticle(true);
     setArticleMessage("Uploading image...");
-    const fileName = getSafeStorageKey(file.name);
-    const { error } = await supabase.storage.from('article_images').upload(fileName, file);
-    if (!error) {
-      const { data: { publicUrl } } = supabase.storage.from('article_images').getPublicUrl(fileName);
+    try {
+      const { publicUrl } = await uploadToServer(file, "article_images");
       setArticleContent(prev => prev + `\n\n![Embedded Image](${publicUrl})\n\n`);
       setArticleMessage("Image uploaded!");
-    } else {
-      setArticleMessage("Error: " + error.message);
+    } catch (err: any) {
+      setArticleMessage("Error: " + err.message);
     }
     setIsPublishingArticle(false);
   };
@@ -86,15 +89,13 @@ export default function AdminArticles() {
     if (!file) return;
     setIsPublishingArticle(true);
     setArticleMessage("Uploading lab file...");
-    const fileName = getSafeStorageKey(file.name);
-    const { error } = await supabase.storage.from('labs').upload(fileName, file);
-    if (!error) {
-      const { data: { publicUrl } } = supabase.storage.from('labs').getPublicUrl(fileName);
+    try {
+      const { publicUrl } = await uploadToServer(file, "labs");
       const displayName = labName.trim() !== '' ? labName : file.name;
       setArticleContent(prev => prev + `\n\n<div style="background: rgba(0,0,0,0.5); padding: 15px; border-radius: 8px; border: 1px solid var(--accent); margin: 15px 0;">\n  <a href="${publicUrl}" target="_blank" class="lab-download-btn" style="margin-top:0;">⬇️ Download Lab: ${displayName}</a>\n  <p style="margin: 10px 0 0 0; font-size: 0.85rem; color: var(--text-secondary);">Direct Link: <code style="user-select: all; background: #000; padding: 4px; border-radius: 4px;">${publicUrl}</code></p>\n</div>\n\n`);
       setArticleMessage("Lab file uploaded!");
-    } else {
-      setArticleMessage("Error: " + error.message);
+    } catch (err: any) {
+      setArticleMessage("Error: " + err.message);
     }
     setIsPublishingArticle(false);
   };
@@ -104,15 +105,13 @@ export default function AdminArticles() {
     if (!file) return;
     setIsPublishingArticle(true);
     setArticleMessage("Uploading PDF guide...");
-    const fileName = getSafeStorageKey(file.name);
-    const { error } = await supabase.storage.from('labs').upload(fileName, file);
-    if (!error) {
-      const { data: { publicUrl } } = supabase.storage.from('labs').getPublicUrl(fileName);
+    try {
+      const { publicUrl } = await uploadToServer(file, "labs");
       const displayName = labName.trim() !== '' ? labName : file.name;
       setArticleContent(prev => prev + `\n\n<div style="background: rgba(0,0,0,0.5); padding: 15px; border-radius: 8px; border: 1px solid var(--accent); margin: 15px 0;">\n  <a href="${publicUrl}" target="_blank" class="lab-download-btn" style="margin-top:0;">📄 Download Config PDF: ${displayName}</a>\n</div>\n\n`);
       setArticleMessage("PDF uploaded!");
-    } else {
-      setArticleMessage("Error: " + error.message);
+    } catch (err: any) {
+      setArticleMessage("Error: " + err.message);
     }
     setIsPublishingArticle(false);
   };
@@ -121,35 +120,26 @@ export default function AdminArticles() {
     e.preventDefault();
     if (!articleTitle) return alert("Title required");
     setIsPublishingArticle(true);
-    
-    let finalYoutubeId = articleYoutube;
-    if (articleYoutube.includes('v=')) finalYoutubeId = articleYoutube.split('v=')[1].split('&')[0];
-    else if (articleYoutube.includes('youtu.be/')) finalYoutubeId = articleYoutube.split('youtu.be/')[1].split('?')[0];
 
-    let error;
-    if (editingArticleId) {
-      const { error: updateError } = await supabase.from('articles').update({
-        title: articleTitle,
-        content: articleContent,
-        youtube_id: finalYoutubeId,
-        is_lab: isLabPost,
-        status: 'published'
-      }).eq('id', editingArticleId);
-      error = updateError;
-    } else {
-      const { error: insertError } = await supabase.from('articles').insert([{
-        title: articleTitle,
-        content: articleContent,
-        youtube_id: finalYoutubeId,
-        is_lab: isLabPost,
-        status: 'published'
-      }]);
-      error = insertError;
-    }
+    const payload = {
+      id: editingArticleId || undefined,
+      title: articleTitle,
+      content: articleContent,
+      youtube_id: articleYoutube,
+      is_lab: isLabPost,
+      status: 'published',
+    };
+
+    const res = await fetch('/api/admin/articles', {
+      method: editingArticleId ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
 
     setIsPublishingArticle(false);
-    if (error) {
-      setArticleMessage("Error: " + error.message);
+    if (!res.ok) {
+      setArticleMessage("Error: " + (json.error || "Failed to save article"));
     } else {
       setArticleMessage(editingArticleId ? "Article updated!" : "Article published!");
       setArticleTitle("");

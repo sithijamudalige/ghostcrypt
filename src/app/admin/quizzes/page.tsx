@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { supabase } from "@/lib/supabase";
 
 export default function AdminQuizzes() {
   const [quizzes, setQuizzes] = useState<any[]>([]);
@@ -25,14 +24,21 @@ export default function AdminQuizzes() {
   }, []);
 
   const fetchQuizzes = async () => {
-    const { data } = await supabase.from('quizzes').select('*');
-    if (data) setQuizzes(data);
+    const res = await fetch('/api/admin/quizzes', { cache: 'no-store' });
+    if (res.ok) {
+      const json = await res.json();
+      setQuizzes(json.quizzes || []);
+    }
   };
 
   const createQuiz = async (e: React.FormEvent) => {
     e.preventDefault();
-    const { error } = await supabase.from('quizzes').insert([{ title: quizTitle, description: quizDesc }]);
-    if (!error) {
+    const res = await fetch('/api/admin/quizzes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: quizTitle, description: quizDesc }),
+    });
+    if (res.ok) {
       alert("Quiz created!");
       setQuizTitle("");
       setQuizDesc("");
@@ -44,42 +50,36 @@ export default function AdminQuizzes() {
     e.preventDefault();
     if (!selectedQuiz) return alert("Enter Quiz Title!");
 
-    let quizId = selectedQuiz;
-    const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(selectedQuiz);
-    
-    if (!isUUID) {
-      const { data: qData, error: qErr } = await supabase.from('quizzes').select('id').ilike('title', selectedQuiz).single();
-      if (qErr || !qData) {
-        return alert("Could not find a Quiz with that title! Please make sure the title exactly matches.");
-      }
-      quizId = qData.id;
-    }
-
     const options = [optA, optB, optC, optD];
     let correctText = optA;
     if (correctAnswer === "B") correctText = optB;
     if (correctAnswer === "C") correctText = optC;
     if (correctAnswer === "D") correctText = optD;
 
-    const { error } = await supabase.from('questions').insert([{
-      quiz_id: quizId,
-      question_text: questionText,
-      options: options,
-      correct_answer: correctText
-    }]);
+    const res = await fetch('/api/admin/questions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        quizRef: selectedQuiz,
+        question_text: questionText,
+        options,
+        correct_answer: correctText,
+      }),
+    });
+    const json = await res.json();
 
-    if (!error) {
+    if (res.ok) {
       alert("Question added successfully!");
       setQuestionText("");
       setOptA(""); setOptB(""); setOptC(""); setOptD("");
     } else {
-      alert("Database Error: " + error.message);
+      alert("Database Error: " + (json.error || "Failed to add question"));
     }
   };
 
   const deleteQuiz = async (id: string) => {
     if (!confirm("Are you sure you want to delete this quiz? This will also delete all its questions!")) return;
-    await supabase.from('quizzes').delete().eq('id', id);
+    await fetch(`/api/admin/quizzes?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
     fetchQuizzes();
   };
   
@@ -89,7 +89,11 @@ export default function AdminQuizzes() {
     const newDesc = prompt("Enter new Description:", quiz.description || "");
     if (newDesc === null) return;
     
-    await supabase.from('quizzes').update({ title: newTitle, description: newDesc }).eq('id', quiz.id);
+    await fetch('/api/admin/quizzes', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: quiz.id, title: newTitle, description: newDesc }),
+    });
     fetchQuizzes();
   };
 
@@ -104,13 +108,16 @@ export default function AdminQuizzes() {
   };
 
   const fetchQuestions = async (quizId: string) => {
-    const { data } = await supabase.from('questions').select('*').eq('quiz_id', quizId).order('created_at', { ascending: true });
-    if (data) setQuizQuestions(data);
+    const res = await fetch(`/api/admin/questions?quizId=${encodeURIComponent(quizId)}`, { cache: 'no-store' });
+    if (res.ok) {
+      const json = await res.json();
+      setQuizQuestions(json.questions || []);
+    }
   };
 
   const deleteQuestion = async (id: string, quizId: string) => {
     if (!confirm("Delete this question?")) return;
-    await supabase.from('questions').delete().eq('id', id);
+    await fetch(`/api/admin/questions?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
     fetchQuestions(quizId);
   };
 
@@ -124,18 +131,24 @@ export default function AdminQuizzes() {
     if (editingQuestion.correctAnswer === "C") correctText = editingQuestion.optC;
     if (editingQuestion.correctAnswer === "D") correctText = editingQuestion.optD;
 
-    const { error } = await supabase.from('questions').update({
-      question_text: editingQuestion.question_text,
-      options: options,
-      correct_answer: correctText
-    }).eq('id', editingQuestion.id);
+    const res = await fetch('/api/admin/questions', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: editingQuestion.id,
+        question_text: editingQuestion.question_text,
+        options,
+        correct_answer: correctText,
+      }),
+    });
+    const json = await res.json();
 
-    if (!error) {
+    if (res.ok) {
       alert("Question updated!");
       setEditingQuestion(null);
       fetchQuestions(expandedQuizId!);
     } else {
-      alert("Error: " + error.message);
+      alert("Error: " + (json.error || "Failed to update question"));
     }
   };
 

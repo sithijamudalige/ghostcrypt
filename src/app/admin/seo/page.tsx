@@ -2,11 +2,13 @@ import React from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { SITE_URL } from "@/lib/seo";
+import { requireAdminSession } from "@/lib/adminServer";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function AdminSeoDashboard() {
+  await requireAdminSession();
   const [{ data: allPosts }, { data: quizzes }] = await Promise.all([
     supabase
       .from("articles")
