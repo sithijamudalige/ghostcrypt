@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useRef } from "react";
 import Link from "next/link";
 import { WishCardData, isThemePremium } from "@/lib/wishCardCodec";
 import { playHolidayChimes } from "@/lib/christmasAudio";
+import { recordWishCardVideo } from "@/lib/cardVideoExporter";
 import ThreeHolidayScene from "@/components/ThreeHolidayScene";
 
 interface ChristmasCardViewerProps {
@@ -14,7 +15,26 @@ export default function ChristmasCardViewer({ card }: ChristmasCardViewerProps) 
   const [isOpen, setIsOpen] = useState(false);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const [recordingSecLeft, setRecordingSecLeft] = useState<number | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const isPremiumCard = card.isPremium || isThemePremium(card.theme);
+
+  const handleDownloadVideo = async () => {
+    if (recordingSecLeft !== null) return;
+    const canvas = stageRef.current?.querySelector("canvas.netcad-three-canvas") as HTMLCanvasElement | null;
+    if (!canvas) {
+      alert("3D scene is still loading. Please try again in a moment.");
+      return;
+    }
+    try {
+      setRecordingSecLeft(6);
+      await recordWishCardVideo(canvas, card, (sec) => setRecordingSecLeft(sec));
+    } catch (err: any) {
+      alert(err?.message || "Could not export video on this browser.");
+    } finally {
+      setRecordingSecLeft(null);
+    }
+  };
 
   const handleOpen = () => {
     if (isOpen) return;
@@ -230,7 +250,9 @@ export default function ChristmasCardViewer({ card }: ChristmasCardViewerProps) 
       </div>
 
       {/* MAIN 3D STAGE (ALWAYS CONTINUOUSLY MOUNTED & INTERACTIVE) */}
-      <div style={{
+      <div
+        ref={stageRef}
+        style={{
         position: 'relative',
         width: '100%',
         maxWidth: '780px',
@@ -412,6 +434,29 @@ export default function ChristmasCardViewer({ card }: ChristmasCardViewerProps) 
                   }}
                 >
                   <span>🎵 Replay Chimes</span>
+                </button>
+                <button
+                  onClick={handleDownloadVideo}
+                  disabled={recordingSecLeft !== null}
+                  style={{
+                    background: themeStyles.accent,
+                    color: '#000000',
+                    border: 'none',
+                    padding: '8px 18px',
+                    borderRadius: '20px',
+                    fontSize: '0.85rem',
+                    fontWeight: 800,
+                    cursor: recordingSecLeft !== null ? 'wait' : 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.4rem',
+                  }}
+                >
+                  <span>
+                    {recordingSecLeft !== null
+                      ? `🎬 Recording Video (${recordingSecLeft}s)...`
+                      : '🎬 Download 3D Card Video'}
+                  </span>
                 </button>
                 <button
                   onClick={handleClose}

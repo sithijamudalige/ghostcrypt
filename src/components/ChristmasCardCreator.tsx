@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { WishCardData, CardThemeType, RelationshipType, encodeWishCard, isThemePremium } from "@/lib/wishCardCodec";
+import { recordWishCardVideo } from "@/lib/cardVideoExporter";
 import ChristmasCardViewer from "@/components/ChristmasCardViewer";
 import DodoCheckoutModal from "@/components/DodoCheckoutModal";
 import ThreeHolidayScene from "@/components/ThreeHolidayScene";
@@ -217,6 +218,8 @@ export default function ChristmasCardCreator() {
   const [copied, setCopied] = useState(false);
   const [origin, setOrigin] = useState("https://netcad.company");
   const [previewTab, setPreviewTab] = useState<'edit' | 'preview'>('edit');
+  const [recordingSecLeft, setRecordingSecLeft] = useState<number | null>(null);
+  const previewBoxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -294,6 +297,23 @@ export default function ChristmasCardCreator() {
   const handlePaymentSuccess = (paymentRef: string) => {
     setUnlockedThemes((prev) => ({ ...prev, [theme]: paymentRef }));
     setShowPaymentModal(false);
+  };
+
+  const handleDownloadVideo = async () => {
+    if (recordingSecLeft !== null) return;
+    const canvas = previewBoxRef.current?.querySelector("canvas.netcad-three-canvas") as HTMLCanvasElement | null;
+    if (!canvas) {
+      alert("3D preview is still loading. Please try again in a moment.");
+      return;
+    }
+    try {
+      setRecordingSecLeft(6);
+      await recordWishCardVideo(canvas, cardData, (sec) => setRecordingSecLeft(sec));
+    } catch (err: any) {
+      alert(err?.message || "Could not export video on this browser.");
+    } finally {
+      setRecordingSecLeft(null);
+    }
   };
 
   return (
@@ -671,7 +691,9 @@ export default function ChristmasCardCreator() {
             gap: '1.5rem',
           }}>
             {/* MINI THREE.JS 3D CANVAS PREVIEW */}
-            <div style={{
+            <div
+              ref={previewBoxRef}
+              style={{
               background: 'rgba(0, 0, 0, 0.45)',
               borderRadius: '16px',
               border: isSelectedThemePremium ? '1px solid rgba(251, 191, 36, 0.4)' : '1px solid rgba(0, 229, 255, 0.25)',
@@ -740,8 +762,37 @@ export default function ChristmasCardCreator() {
               /* SHARING HUB */
               <>
                 <h2 style={{ fontSize: '1.25rem', color: '#ffffff', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: '0.75rem', margin: 0 }}>
-                  4. Share Your Gift Card
+                  4. Share or Download Your Gift Card
                 </h2>
+
+                {/* Download as 3D Video Button */}
+                <button
+                  type="button"
+                  onClick={handleDownloadVideo}
+                  disabled={recordingSecLeft !== null}
+                  style={{
+                    width: '100%',
+                    background: 'linear-gradient(135deg, #00e5ff, #38bdf8)',
+                    color: '#000000',
+                    fontWeight: 800,
+                    fontSize: '0.95rem',
+                    padding: '11px 18px',
+                    borderRadius: '12px',
+                    border: 'none',
+                    cursor: recordingSecLeft !== null ? 'wait' : 'pointer',
+                    boxShadow: '0 4px 18px rgba(0, 229, 255, 0.35)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.5rem',
+                  }}
+                >
+                  <span>
+                    {recordingSecLeft !== null
+                      ? `🎬 Recording 3D Card Video (${recordingSecLeft}s)...`
+                      : '🎬 Download 3D Card as Video (1080×1080)'}
+                  </span>
+                </button>
 
                 {/* Generated Link Box */}
                 <div>
