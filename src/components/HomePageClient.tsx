@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ArticleMetricsBadge from "@/components/ArticleMetricsBadge";
+import SnowShower from "@/components/SnowShower";
 import { trackEvent } from "@/lib/analytics";
 
 export default function HomePageClient({ initialArticles }: { initialArticles: any[] }) {
@@ -76,7 +77,8 @@ export default function HomePageClient({ initialArticles }: { initialArticles: a
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   return (
-    <div style={{ background: '#121212', minHeight: '100vh', paddingBottom: '4rem', width: '100%' }}>
+    <div style={{ background: '#121212', minHeight: '100vh', paddingBottom: '4rem', width: '100%', position: 'relative' }}>
+      <SnowShower />
       <div className="orb orb-1" style={{ opacity: 0.3 }}></div>
       <div className="orb orb-2" style={{ opacity: 0.3 }}></div>
 
@@ -210,6 +212,61 @@ export default function HomePageClient({ initialArticles }: { initialArticles: a
               <div style={{ fontSize: '0.82rem', color: '#94a3b8', lineHeight: 1.45 }}>Python telemetry notebooks, machine learning, big data &amp; AI foundations.</div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Seasonal Free 3D Holiday Wish Card Banner */}
+      <section style={{ maxWidth: '1300px', margin: '0 auto 2rem auto', padding: '0 2rem' }}>
+        <div style={{
+          background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.14) 0%, rgba(15, 23, 42, 0.92) 55%, rgba(0, 229, 255, 0.14) 100%)',
+          border: '1px solid rgba(239, 68, 68, 0.35)',
+          borderRadius: '16px',
+          padding: '1.15rem 1.75rem',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '1rem',
+          boxShadow: '0 6px 24px rgba(0, 0, 0, 0.45)',
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <div style={{ fontSize: '2.2rem', lineHeight: 1 }}>🎄</div>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem', flexWrap: 'wrap' }}>
+                <span style={{ background: '#ef4444', color: '#fff', fontSize: '0.7rem', fontWeight: 800, padding: '2px 8px', borderRadius: '10px' }}>
+                  FREE HOLIDAY TOOL
+                </span>
+                <span style={{ color: '#38bdf8', fontSize: '0.82rem', fontWeight: 700 }}>
+                  Interactive Three.js 3D WebGL Experience
+                </span>
+              </div>
+              <h2 style={{ fontSize: '1.15rem', color: '#ffffff', margin: 0, fontWeight: 700 }}>
+                Send a Free 3D Animated Christmas Wish Card with Holiday Chimes!
+              </h2>
+              <p style={{ color: '#cbd5e1', fontSize: '0.85rem', margin: '0.2rem 0 0 0' }}>
+                Choose from 4 Free 3D animated designs (Cyberpunk, Snowman, Golden Chest, Christmas Tree), personalize your message, and share instantly on WhatsApp or Email.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/christmas"
+            style={{
+              background: 'linear-gradient(135deg, #ef4444, #dc2626)',
+              color: '#ffffff',
+              fontWeight: 800,
+              fontSize: '0.9rem',
+              padding: '10px 22px',
+              borderRadius: '24px',
+              textDecoration: 'none',
+              boxShadow: '0 0 18px rgba(239, 68, 68, 0.45)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <span>🎁 Create Free 3D Card &rarr;</span>
+          </Link>
         </div>
       </section>
 
