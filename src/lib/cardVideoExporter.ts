@@ -1,6 +1,7 @@
 "use client";
 
 import { WishCardData } from "@/lib/wishCardCodec";
+import { createHolidayChimesStream } from "@/lib/christmasAudio";
 
 const THEME_PALETTE: Record<
   string,
@@ -93,7 +94,7 @@ export async function recordWishCardVideo(
 
   const width = 1080;
   const height = 1080;
-  const durationMs = 6000;
+  const durationMs = 8000;
   const fps = 30;
 
   const offscreen = document.createElement("canvas");
@@ -106,19 +107,41 @@ export async function recordWishCardVideo(
 
   const palette = THEME_PALETTE[card.theme] || THEME_PALETTE.cyberpunk;
 
-  const mimeCandidates = [
-    "video/mp4",
-    "video/webm;codecs=vp9",
-    "video/webm;codecs=vp8",
-    "video/webm",
-  ];
+  const videoStream = offscreen.captureStream(fps);
+  const chimes = card.music !== false ? createHolidayChimesStream() : { stream: null, stop: () => {} };
+
+  const tracks: MediaStreamTrack[] = [...videoStream.getVideoTracks()];
+  if (chimes.stream) {
+    tracks.push(...chimes.stream.getAudioTracks());
+  }
+  const combinedStream = new MediaStream(tracks);
+
+  const mimeCandidates = chimes.stream
+    ? [
+        "video/mp4",
+        "video/webm;codecs=vp9,opus",
+        "video/webm;codecs=vp8,opus",
+        "video/webm",
+      ]
+    : [
+        "video/mp4",
+        "video/webm;codecs=vp9",
+        "video/webm;codecs=vp8",
+        "video/webm",
+      ];
   const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || "";
   const ext = mimeType.includes("mp4") ? "mp4" : "webm";
 
-  const stream = offscreen.captureStream(fps);
   const recorder = mimeType
-    ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 3_500_000 })
-    : new MediaRecorder(stream, { videoBitsPerSecond: 3_500_000 });
+    ? new MediaRecorder(combinedStream, {
+        mimeType,
+        videoBitsPerSecond: 3_500_000,
+        audioBitsPerSecond: 128_000,
+      })
+    : new MediaRecorder(combinedStream, {
+        videoBitsPerSecond: 3_500_000,
+        audioBitsPerSecond: 128_000,
+      });
 
   const chunks: BlobPart[] = [];
   recorder.ondataavailable = (e) => {
@@ -131,11 +154,13 @@ export async function recordWishCardVideo(
 
     recorder.onerror = () => {
       cancelAnimationFrame(rafId);
+      chimes.stop();
       reject(new Error("Failed while recording card video."));
     };
 
     recorder.onstop = () => {
       cancelAnimationFrame(rafId);
+      chimes.stop();
       const blob = new Blob(chunks, { type: mimeType || "video/webm" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");

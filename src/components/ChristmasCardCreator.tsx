@@ -307,7 +307,7 @@ export default function ChristmasCardCreator() {
       return;
     }
     try {
-      setRecordingSecLeft(6);
+      setRecordingSecLeft(8);
       await recordWishCardVideo(canvas, cardData, (sec) => setRecordingSecLeft(sec));
     } catch (err: any) {
       alert(err?.message || "Could not export video on this browser.");

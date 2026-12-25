@@ -27,7 +27,7 @@ export default function ChristmasCardViewer({ card }: ChristmasCardViewerProps) 
       return;
     }
     try {
-      setRecordingSecLeft(6);
+      setRecordingSecLeft(8);
       await recordWishCardVideo(canvas, card, (sec) => setRecordingSecLeft(sec));
     } catch (err: any) {
       alert(err?.message || "Could not export video on this browser.");
