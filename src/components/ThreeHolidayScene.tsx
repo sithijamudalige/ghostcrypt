@@ -178,6 +178,66 @@ export default function ThreeHolidayScene({
       return { mesh, faceMat, sideMat };
     };
 
+    // Helper: adds celebratory 3D firework bursts in the background for basic themes
+    const addAmbientFireworks = (colors: number[], shellCount = 2, size = 0.085) => {
+      const pPerShell = 55;
+      const totalP = shellCount * pPerShell;
+      const fwGeo = new THREE.BufferGeometry();
+      const fwPos = new Float32Array(totalP * 3);
+      const fwVel = new Float32Array(totalP * 3);
+
+      const resetShells = () => {
+        for (let s = 0; s < shellCount; s++) {
+          const cx = (s === 0 ? -1 : 1) * (1.4 + Math.random() * 1.1) + (Math.random() - 0.5) * 0.6;
+          const cy = 0.9 + Math.random() * 1.2;
+          const cz = -1.6 - Math.random() * 1.2;
+
+          for (let i = 0; i < pPerShell; i++) {
+            const idx = s * pPerShell + i;
+            fwPos[idx * 3] = cx;
+            fwPos[idx * 3 + 1] = cy;
+            fwPos[idx * 3 + 2] = cz;
+
+            const theta = Math.random() * Math.PI * 2;
+            const phi = (Math.random() - 0.5) * Math.PI;
+            const spd = Math.random() * 0.055 + 0.015;
+            fwVel[idx * 3] = Math.cos(theta) * Math.cos(phi) * spd;
+            fwVel[idx * 3 + 1] = Math.sin(phi) * spd;
+            fwVel[idx * 3 + 2] = Math.sin(theta) * Math.cos(phi) * spd;
+          }
+        }
+      };
+
+      resetShells();
+      fwGeo.setAttribute("position", new THREE.BufferAttribute(fwPos, 3));
+      const fwMat = new THREE.PointsMaterial({
+        color: colors[0],
+        size,
+        transparent: true,
+        opacity: 0.9,
+        blending: THREE.AdditiveBlending,
+      });
+      const fwPoints = new THREE.Points(fwGeo, fwMat);
+      rootGroup.add(fwPoints);
+
+      let timer = 0;
+      updateCallbacks.push(() => {
+        timer += isOpenRef.current ? 0.028 : 0.018;
+        const pos = fwGeo.attributes.position.array as Float32Array;
+        if (timer > 2.4) {
+          timer = 0;
+          fwMat.color.setHex(colors[Math.floor(Math.random() * colors.length)]);
+          resetShells();
+        }
+        for (let i = 0; i < totalP; i++) {
+          pos[i * 3] += fwVel[i * 3];
+          pos[i * 3 + 1] += fwVel[i * 3 + 1] - 0.0008;
+          pos[i * 3 + 2] += fwVel[i * 3 + 2];
+        }
+        fwGeo.attributes.position.needsUpdate = true;
+      });
+    };
+
     // =========================================================================
     // BUILD DEDICATED 3D ART & ANIMATIONS PER THEME
     // =========================================================================
@@ -262,6 +322,8 @@ export default function ThreeHolidayScene({
           ring2.scale.setScalar(1.6);
         }
       });
+
+      addAmbientFireworks([0x00e5ff, 0xff007f, 0x38bdf8]);
     }
 
     // -------------------------------------------------------------------------
@@ -346,6 +408,8 @@ export default function ThreeHolidayScene({
         }
         sGeo.attributes.position.needsUpdate = true;
       });
+
+      addAmbientFireworks([0x38bdf8, 0xfacc15, 0xe0f2fe]);
     }
 
     // -------------------------------------------------------------------------
@@ -521,6 +585,8 @@ export default function ThreeHolidayScene({
         }
         eGeo.attributes.position.needsUpdate = true;
       });
+
+      addAmbientFireworks([0xfacc15, 0xfbbf24, 0xfef08a]);
     }
 
     // -------------------------------------------------------------------------
@@ -593,6 +659,8 @@ export default function ThreeHolidayScene({
         }
         fGeo.attributes.position.needsUpdate = true;
       });
+
+      addAmbientFireworks([0xfde047, 0xf43f5e, 0x4ade80]);
     }
 
     // -------------------------------------------------------------------------
