@@ -192,116 +192,86 @@ export default function ThreeHolidayScene({
     }
 
     // -------------------------------------------------------------------------
-    // THEME 2: WINTER WONDERLAND (Animated 3D Snowman with Hat & Scarf)
+    // THEME 2: MIDNIGHT COUNTDOWN CLOCK 2027 (3D Glowing Clock Striking 12:00)
     // -------------------------------------------------------------------------
     else if (theme === "snowy") {
-      const snowmanGroup = new THREE.Group();
-      snowmanGroup.position.y = -0.6;
-      rootGroup.add(snowmanGroup);
+      const clockGroup = new THREE.Group();
+      rootGroup.add(clockGroup);
 
-      const snowMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8, metalness: 0.1 });
-      const coalMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 });
-      const carrotMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4 });
-      const redFeltMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 });
+      const bezelMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2, metalness: 0.85, emissive: 0x0284c7, emissiveIntensity: 0.35 });
+      const faceMat = new THREE.MeshStandardMaterial({ color: 0x091226, roughness: 0.4, metalness: 0.3 });
+      const handMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.2, metalness: 0.9, emissive: 0xfacc15, emissiveIntensity: 0.5 });
 
-      // Body (Bottom sphere)
-      const base = new THREE.Mesh(new THREE.SphereGeometry(0.85, 32, 32), snowMat);
-      base.position.y = 0;
-      snowmanGroup.add(base);
+      // Clock Outer Bezel & Face
+      const bezel = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.09, 20, 64), bezelMat);
+      const face = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.14, 48), faceMat);
+      face.rotation.x = Math.PI / 2;
+      clockGroup.add(bezel);
+      clockGroup.add(face);
 
-      // Torso (Middle sphere)
-      const torso = new THREE.Mesh(new THREE.SphereGeometry(0.65, 32, 32), snowMat);
-      torso.position.y = 1.1;
-      snowmanGroup.add(torso);
-
-      // Head (Top sphere)
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.48, 32, 32), snowMat);
-      head.position.y = 1.95;
-      snowmanGroup.add(head);
-
-      // 3 Coal Buttons
-      for (let i = 0; i < 3; i++) {
-        const btn = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), coalMat);
-        btn.position.set(0, 0.9 + i * 0.22, 0.62 - i * 0.03);
-        snowmanGroup.add(btn);
+      // 12 Hour Markers
+      for (let h = 0; h < 12; h++) {
+        const angle = (h / 12) * Math.PI * 2;
+        const marker = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.06), handMat);
+        marker.position.set(Math.sin(angle) * 1.08, Math.cos(angle) * 1.08, 0.09);
+        marker.rotation.z = -angle;
+        clockGroup.add(marker);
       }
 
-      // 2 Coal Eyes
-      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 12), coalMat);
-      eyeL.position.set(-0.14, 2.05, 0.44);
-      const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 12), coalMat);
-      eyeR.position.set(0.14, 2.05, 0.44);
-      snowmanGroup.add(eyeL);
-      snowmanGroup.add(eyeR);
+      // Minute & Hour Hands
+      const minPivot = new THREE.Group();
+      minPivot.position.z = 0.12;
+      const minHand = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.9, 0.04), handMat);
+      minHand.position.y = 0.42;
+      minPivot.add(minHand);
+      clockGroup.add(minPivot);
 
-      // Carrot Nose
-      const carrot = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.35, 16), carrotMat);
-      carrot.position.set(0, 1.95, 0.6);
-      carrot.rotation.x = Math.PI / 2;
-      snowmanGroup.add(carrot);
+      const hourPivot = new THREE.Group();
+      hourPivot.position.z = 0.14;
+      const hourHand = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.6, 0.04), bezelMat);
+      hourHand.position.y = 0.28;
+      hourPivot.add(hourHand);
+      clockGroup.add(hourPivot);
 
-      // Scarf around neck
-      const scarfRing = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.1, 16, 32), redFeltMat);
-      scarfRing.position.set(0, 1.6, 0);
-      scarfRing.rotation.x = Math.PI / 2;
-      snowmanGroup.add(scarfRing);
+      // Center Pin
+      const centerPin = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 16), handMat);
+      centerPin.position.z = 0.16;
+      clockGroup.add(centerPin);
 
-      // Top Hat
-      const hatGroup = new THREE.Group();
-      hatGroup.position.set(0, 2.35, 0);
-      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.05, 32), coalMat);
-      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.5, 32), coalMat);
-      crown.position.y = 0.25;
-      const hatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.1, 32), redFeltMat);
-      hatBand.position.y = 0.1;
-      hatGroup.add(brim);
-      hatGroup.add(crown);
-      hatGroup.add(hatBand);
-      snowmanGroup.add(hatGroup);
-
-      // Branch Arms
-      const armMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
-      const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.8, 8), armMat);
-      armL.position.set(-0.85, 1.25, 0);
-      armL.rotation.z = Math.PI / 3;
-      const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.8, 8), armMat);
-      armR.position.set(0.85, 1.25, 0);
-      armR.rotation.z = -Math.PI / 3;
-      snowmanGroup.add(armL);
-      snowmanGroup.add(armR);
-
-      // Falling Snowstorm
-      const snowCount = 450;
+      // Midnight Starlight Sparkles
+      const starCount = 420;
       const sGeo = new THREE.BufferGeometry();
-      const sPos = new Float32Array(snowCount * 3);
-      for (let i = 0; i < snowCount; i++) {
+      const sPos = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
         sPos[i * 3] = (Math.random() - 0.5) * 10;
         sPos[i * 3 + 1] = Math.random() * 8 - 2;
         sPos[i * 3 + 2] = (Math.random() - 0.5) * 10;
       }
       sGeo.setAttribute("position", new THREE.BufferAttribute(sPos, 3));
-      const sMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.07, transparent: true, opacity: 0.9 });
-      const snowPoints = new THREE.Points(sGeo, sMat);
-      rootGroup.add(snowPoints);
+      const sMat = new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.07, transparent: true, opacity: 0.9 });
+      const starPoints = new THREE.Points(sGeo, sMat);
+      rootGroup.add(starPoints);
 
       updateCallbacks.push((_, elapsed) => {
-        // Gentle breathing animation
-        torso.scale.y = 1 + Math.sin(elapsed * 2) * 0.02;
-        armL.rotation.z = Math.PI / 3 + Math.sin(elapsed * 2.5) * 0.1;
-        armR.rotation.z = -Math.PI / 3 - Math.sin(elapsed * 2.5) * 0.1;
-
-        // Falling snow
-        const pos = sGeo.attributes.position.array as Float32Array;
-        for (let i = 0; i < snowCount; i++) {
-          pos[i * 3 + 1] -= 0.025;
-          if (pos[i * 3 + 1] < -2.5) pos[i * 3 + 1] = 6;
-        }
-        sGeo.attributes.position.needsUpdate = true;
+        clockGroup.rotation.y = Math.sin(elapsed * 0.6) * 0.25;
 
         if (isOpenRef.current) {
-          snowmanGroup.position.y = -0.6 + Math.sin(elapsed * 6) * 0.15; // Jumping happily
-          hatGroup.position.y = 2.45 + Math.sin(elapsed * 6) * 0.2; // Hat lifts off!
+          // Strike 12:00 Midnight!
+          minPivot.rotation.z *= 0.9;
+          hourPivot.rotation.z *= 0.9;
+          bezel.scale.setScalar(1 + Math.sin(elapsed * 6) * 0.05);
+        } else {
+          // Ticking toward midnight
+          minPivot.rotation.z = -elapsed * 0.8;
+          hourPivot.rotation.z = -elapsed * 0.15;
         }
+
+        const pos = sGeo.attributes.position.array as Float32Array;
+        for (let i = 0; i < starCount; i++) {
+          pos[i * 3 + 1] += 0.018;
+          if (pos[i * 3 + 1] > 5) pos[i * 3 + 1] = -2.5;
+        }
+        sGeo.attributes.position.needsUpdate = true;
       });
     }
 
@@ -406,82 +376,74 @@ export default function ThreeHolidayScene({
     }
 
     // -------------------------------------------------------------------------
-    // THEME 4: SANTA'S WORKSHOP (3D Christmas Tree with Baubles & Gifts)
+    // THEME 4: 2027 CHAMPAGNE & CELEBRATION FOUNTAIN (3D Bottle, Flutes & Sparks)
     // -------------------------------------------------------------------------
     else if (theme === "cozy") {
-      const treeGroup = new THREE.Group();
-      treeGroup.position.y = -1.2;
-      rootGroup.add(treeGroup);
+      const partyGroup = new THREE.Group();
+      partyGroup.position.y = -0.9;
+      rootGroup.add(partyGroup);
 
-      // Trunk
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a2810, roughness: 0.9 });
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 0.8, 16), trunkMat);
-      trunk.position.y = 0.4;
-      treeGroup.add(trunk);
+      const glassGreenMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.2, metalness: 0.5 });
+      const goldFoilMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.2, metalness: 0.9, emissive: 0xd97706, emissiveIntensity: 0.25 });
+      const crystalMat = new THREE.MeshPhysicalMaterial({ color: 0xfef08a, transparent: true, opacity: 0.65, roughness: 0.1, transmission: 0.7 });
 
-      // 4 Pine Needle Cones
-      const pineMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.6 });
-      const cones = [
-        { r: 1.3, h: 1.1, y: 1.1 },
-        { r: 1.05, h: 0.95, y: 1.7 },
-        { r: 0.8, h: 0.85, y: 2.25 },
-        { r: 0.55, h: 0.75, y: 2.75 },
-      ];
-      cones.forEach(({ r, h, y }) => {
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 16), pineMat);
-        cone.position.y = y;
-        treeGroup.add(cone);
+      // Champagne Bottle
+      const bottleBody = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 1.3, 24), glassGreenMat);
+      bottleBody.position.y = 0.65;
+      const bottleNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.34, 0.65, 24), glassGreenMat);
+      bottleNeck.position.y = 1.6;
+      const bottleFoil = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.14, 0.45, 24), goldFoilMat);
+      bottleFoil.position.y = 1.85;
+      const label = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.5, 24), goldFoilMat);
+      label.position.y = 0.7;
+      partyGroup.add(bottleBody, bottleNeck, bottleFoil, label);
+
+      // Two Celebration Flutes flanking the bottle
+      [-0.85, 0.85].forEach((xPos) => {
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.6, 12), crystalMat);
+        stem.position.set(xPos, 0.3, 0);
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.05, 16), crystalMat);
+        foot.position.set(xPos, 0.02, 0);
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.08, 0.65, 20), crystalMat);
+        cup.position.set(xPos, 0.9, 0);
+        partyGroup.add(stem, foot, cup);
       });
 
-      // Golden Star on Peak
-      const starMat = new THREE.MeshStandardMaterial({
-        color: 0xfacc15,
-        emissive: 0xfacc15,
-        emissiveIntensity: 0.9,
-      });
-      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), starMat);
-      star.position.y = 3.2;
-      treeGroup.add(star);
-
-      // Colorful Ornaments (Baubles)
-      const baubleColors = [0xef4444, 0xfacc15, 0x3b82f6, 0xa855f7];
-      const baubleMeshes: THREE.Mesh[] = [];
-      for (let i = 0; i < 24; i++) {
-        const bMat = new THREE.MeshStandardMaterial({
-          color: baubleColors[i % baubleColors.length],
-          roughness: 0.2,
-          metalness: 0.8,
-        });
-        const b = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), bMat);
-        const angle = i * (Math.PI / 3) + Math.random() * 0.2;
-        const heightFactor = 0.8 + (i / 24) * 2.0;
-        const radius = (3.2 - heightFactor) * 0.45;
-        b.position.set(Math.cos(angle) * radius, heightFactor, Math.sin(angle) * radius);
-        treeGroup.add(b);
-        baubleMeshes.push(b);
+      // Effervescent Golden Fountain Particles
+      const fCount = 320;
+      const fGeo = new THREE.BufferGeometry();
+      const fPos = new Float32Array(fCount * 3);
+      const fVel = new Float32Array(fCount * 3);
+      for (let i = 0; i < fCount; i++) {
+        fPos[i * 3] = (Math.random() - 0.5) * 0.2;
+        fPos[i * 3 + 1] = 2.0 + Math.random() * 2.0;
+        fPos[i * 3 + 2] = (Math.random() - 0.5) * 0.2;
+        const a = Math.random() * Math.PI * 2;
+        const sp = Math.random() * 0.035 + 0.01;
+        fVel[i * 3] = Math.cos(a) * sp;
+        fVel[i * 3 + 1] = Math.random() * 0.05 + 0.02;
+        fVel[i * 3 + 2] = Math.sin(a) * sp;
       }
-
-      // Gifts under the tree
-      const giftColors = [0xdc2626, 0x2563eb, 0x16a34a];
-      for (let g = 0; g < 3; g++) {
-        const gMat = new THREE.MeshStandardMaterial({ color: giftColors[g], roughness: 0.3 });
-        const gBox = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.45), gMat);
-        gBox.position.set((g - 1) * 0.6, 0.22, 0.7 + (g % 2) * 0.2);
-        treeGroup.add(gBox);
-      }
+      fGeo.setAttribute("position", new THREE.BufferAttribute(fPos, 3));
+      const fMat = new THREE.PointsMaterial({ color: 0xfde047, size: 0.08, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending });
+      const fountain = new THREE.Points(fGeo, fMat);
+      partyGroup.add(fountain);
 
       updateCallbacks.push((_, elapsed) => {
-        treeGroup.rotation.y = elapsed * 0.25;
-        star.rotation.y = elapsed * 1.5;
-
-        // Bauble twinkle
-        baubleMeshes.forEach((b, idx) => {
-          b.scale.setScalar(1 + Math.sin(elapsed * 4 + idx) * 0.15);
-        });
-
-        if (isOpenRef.current) {
-          star.scale.setScalar(1.5 + Math.sin(elapsed * 8) * 0.3);
+        partyGroup.rotation.y = elapsed * 0.35;
+        const pos = fGeo.attributes.position.array as Float32Array;
+        const boost = isOpenRef.current ? 1.8 : 1.0;
+        for (let i = 0; i < fCount; i++) {
+          pos[i * 3] += fVel[i * 3] * boost;
+          pos[i * 3 + 1] += fVel[i * 3 + 1] * boost;
+          pos[i * 3 + 2] += fVel[i * 3 + 2] * boost;
+          if (pos[i * 3 + 1] > 4.2) {
+            pos[i * 3] = (Math.random() - 0.5) * 0.12;
+            pos[i * 3 + 1] = 2.05;
+            pos[i * 3 + 2] = (Math.random() - 0.5) * 0.12;
+          }
         }
+        fGeo.attributes.position.needsUpdate = true;
       });
     }
 
