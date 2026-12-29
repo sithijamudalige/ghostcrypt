@@ -77,12 +77,12 @@ export default function ClientNavbar() {
         </Link>
         <Link href="/christmas" style={{
           ...getNavLinkStyle('/christmas'),
-          color: isLinkActive('/christmas') ? '#f87171' : '#fca5a5',
-          background: isLinkActive('/christmas') ? 'rgba(239, 68, 68, 0.2)' : 'rgba(239, 68, 68, 0.08)',
-          border: isLinkActive('/christmas') ? '1px solid #ef4444' : '1px solid rgba(239, 68, 68, 0.35)',
-          boxShadow: isLinkActive('/christmas') ? '0 0 15px rgba(239, 68, 68, 0.4)' : 'none',
+          color: isLinkActive('/christmas') ? '#c084fc' : '#e9d5ff',
+          background: isLinkActive('/christmas') ? 'rgba(168, 85, 247, 0.22)' : 'rgba(168, 85, 247, 0.1)',
+          border: isLinkActive('/christmas') ? '1px solid #a855f7' : '1px solid rgba(168, 85, 247, 0.4)',
+          boxShadow: isLinkActive('/christmas') ? '0 0 15px rgba(168, 85, 247, 0.45)' : 'none',
         }}>
-          🎄 Holiday Cards
+          🎆 New Year Cards
         </Link>
         <Link href="/about" style={getNavLinkStyle('/about')}>
           About

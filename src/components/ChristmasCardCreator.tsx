@@ -24,15 +24,15 @@ export const RELATIONSHIPS: RelationshipOption[] = [
     presets: [
       {
         title: "✨ Dearest Friend",
-        text: "To my dearest friend, having you in my life is one of my greatest blessings. Wishing you a Christmas filled with endless laughter, great memories, and unshakeable peace!",
+        text: "Happy New Year 2027 to my dearest friend! Having you in my life is one of my greatest blessings. Wishing you a year filled with endless laughter, bold wins, and unforgettable memories!",
       },
       {
-        title: "🥂 Cheers to Friendship",
-        text: "Merry Christmas to my best friend! Thank you for always having my back and sharing unforgettable adventures. May this festive season bring you all the happiness you deserve!",
+        title: "🥂 Cheers to 2027",
+        text: "Happy New Year 2027, bestie! Thank you for always having my back. May 2027 bring you new adventures, good health, and every success you deserve!",
       },
       {
         title: "⚡ Techie Friend",
-        text: "Merry Christmas, buddy! May your code compile on the first try, your latency stay at zero, and your holiday be loaded with good food, happiness, and high frame rates!",
+        text: "Happy New Year 2027, buddy! May your code compile on the first try, your latency stay at zero, and your 2027 be packed with breakthroughs and happiness!",
       },
     ],
   },
@@ -44,15 +44,15 @@ export const RELATIONSHIPS: RelationshipOption[] = [
     presets: [
       {
         title: "💖 My One & Only",
-        text: "To my one and only love, you make every single day of my life feel magical. Wishing you a warm and cozy Christmas wrapped in my endless love and tenderness!",
+        text: "Happy New Year 2027 to my one and only love! You make every single day feel magical. I cannot wait to share another beautiful year wrapped in your love!",
       },
       {
-        title: "✨ Soulmate Christmas",
-        text: "Merry Christmas, sweetheart! The best holiday gift I could ever ask for is having you in my arms. Here is to celebrating our love this Christmas and for all the years ahead!",
+        title: "✨ Soulmate 2027",
+        text: "Happy New Year 2027, sweetheart! Stepping into a brand-new year with you by my side is the greatest gift. Here is to our love shining brighter than ever in 2027!",
       },
       {
-        title: "🌟 Warmest Embrace",
-        text: "To my beloved, every snowfall and twinkle of holiday lights reminds me of the sparkle in your eyes. Merry Christmas to the love of my life!",
+        title: "🌟 Forever Together",
+        text: "To my beloved, as the clock strikes midnight for 2027, every firework reminds me of the sparkle in your eyes. Happy New Year to the love of my life!",
       },
     ],
   },
@@ -64,15 +64,15 @@ export const RELATIONSHIPS: RelationshipOption[] = [
     presets: [
       {
         title: "🏡 Home & Warmth",
-        text: "To my beloved family, may our home be filled with the warmth of love, good health, and peace this Christmas. Thank you for always being my rock and endless support!",
+        text: "Happy New Year 2027 to my beloved family! May our home be filled with good health, peace, and prosperity all through 2027. Thank you for always being my rock!",
       },
       {
-        title: "🌟 Cherished Traditions",
-        text: "Merry Christmas to the greatest family in the world! Grateful for our cherished traditions, joyful dinner table laughter, and the unconditional love we share together!",
+        title: "🌟 Cherished Moments",
+        text: "Happy New Year 2027 to the greatest family in the world! Grateful for our laughter, strength, and unconditional love as we welcome a bright new year together!",
       },
       {
         title: "🙏 Blessings & Health",
-        text: "Wishing my wonderful family a blessed holiday season and a healthy, prosperous New Year 2027. Sending my deepest love across the miles!",
+        text: "Wishing my wonderful family a blessed, healthy, and prosperous New Year 2027. Sending my deepest love across the miles!",
       },
     ],
   },
@@ -83,16 +83,16 @@ export const RELATIONSHIPS: RelationshipOption[] = [
     placeholder: "e.g. Teammate, Mentor, Partner",
     presets: [
       {
-        title: "💼 Season's Greetings",
-        text: "To my valued colleague, it has been an absolute honor collaborating with you this year! Wishing you a relaxing holiday with loved ones and a triumphant New Year 2027!",
+        title: "💼 New Year Greetings",
+        text: "Happy New Year 2027! It has been an honor collaborating with you this past year. Wishing you and your loved ones a successful, inspiring, and triumphant 2027!",
       },
       {
-        title: "🚀 Success & Teamwork",
-        text: "Happy Holidays to an inspiring teammate! Thank you for your dedication and great partnership. Here is to celebrating our milestones and achieving even bigger goals together!",
+        title: "🚀 Growth & Teamwork",
+        text: "Happy New Year 2027 to an inspiring teammate! Thank you for your dedication and great partnership. Here is to achieving even bigger milestones together in 2027!",
       },
       {
-        title: "✨ Well-Deserved Rest",
-        text: "Merry Christmas! Wishing you well-deserved rest, joy, and rejuvenation over the holiday break. Looking forward to another brilliant year ahead!",
+        title: "✨ Fresh Horizons",
+        text: "Wishing you a brilliant start to 2027 filled with new opportunities, smooth deployments, and well-deserved success!",
       },
     ],
   },
@@ -265,14 +265,14 @@ export default function ChristmasCardCreator() {
 
   // WhatsApp share URL
   const cleanPhone = whatsappPhone.replace(/[^0-9]/g, "");
-  const whatsappShareText = `🎄🎁 Hey ${cardData.to}! I created a special 3D Christmas surprise card for you! Tap to unwrap your 3D gift and hear the holiday chimes:\n\n${shareUrl}\n\n— From ${cardData.from} ❤️`;
+  const whatsappShareText = `🎆✨ Hey ${cardData.to}! I created a special 3D New Year 2027 surprise card for you! Tap to unwrap your 3D gift and hear the celebration chimes:\n\n${shareUrl}\n\n— From ${cardData.from} ❤️`;
   const whatsappUrl = cleanPhone
     ? `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(whatsappShareText)}`
     : `https://api.whatsapp.com/send?text=${encodeURIComponent(whatsappShareText)}`;
 
   // Email share URL
-  const emailSubject = `🎄 Christmas 3D Surprise For You, ${cardData.to}!`;
-  const emailBody = `Hey ${cardData.to},\n\nI made a special interactive 3D holiday card just for you!\n\nOpen your 3D holiday gift box here:\n${shareUrl}\n\nWarmest holiday wishes,\n${cardData.from}`;
+  const emailSubject = `🎆 Happy New Year 2027 3D Surprise For You, ${cardData.to}!`;
+  const emailBody = `Hey ${cardData.to},\n\nI made a special interactive 3D New Year 2027 card just for you!\n\nOpen your 3D New Year surprise here:\n${shareUrl}\n\nWishing you an amazing 2027,\n${cardData.from}`;
   const mailtoUrl = `mailto:${encodeURIComponent(recipientEmail)}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
 
   const handleCopy = async () => {
@@ -321,10 +321,10 @@ export default function ChristmasCardCreator() {
       {/* Top Header */}
       <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(0, 229, 255, 0.12)', border: '1px solid rgba(0, 229, 255, 0.3)', padding: '6px 18px', borderRadius: '30px', color: '#00e5ff', fontSize: '0.85rem', fontWeight: 700, marginBottom: '1rem' }}>
-          <span>🎄 3D THREE.JS HOLIDAY STUDIO 2026</span>
+          <span>🎆 3D THREE.JS NEW YEAR 2027 STUDIO</span>
         </div>
         <h1 style={{ fontSize: '2.4rem', fontWeight: 800, color: '#ffffff', marginBottom: '0.8rem', lineHeight: 1.2 }}>
-          Send a Viral <span style={{ color: 'var(--accent)' }}>3D Animated Christmas Card</span>
+          Send a Viral <span style={{ color: 'var(--accent)' }}>3D Animated New Year 2027 Card</span>
         </h1>
         <p style={{ color: 'var(--text-secondary)', fontSize: '1.05rem', maxWidth: '680px', margin: '0 auto', lineHeight: 1.6 }}>
           Choose your relationship, select from <strong>4 Free Animated Cards</strong> or unlock <strong>Exclusive $5 VIP 3D Cards</strong>, powered by Dodo Payments.

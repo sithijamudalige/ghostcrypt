@@ -166,7 +166,7 @@ export async function recordWishCardVideo(
       const a = document.createElement("a");
       const safeTo = (card.to || "Friend").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 24);
       a.href = url;
-      a.download = `NETCAD_Christmas_Card_${safeTo}.${ext}`;
+      a.download = `NETCAD_New_Year_2027_Card_${safeTo}.${ext}`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -193,8 +193,8 @@ export async function recordWishCardVideo(
       ctx.fillText(palette.badge, width / 2, 68);
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 50px sans-serif";
-      ctx.fillText(`Merry Christmas, ${card.to}!`, width / 2, 134);
+      ctx.font = "bold 46px sans-serif";
+      ctx.fillText(`Happy New Year 2027, ${card.to}!`, width / 2, 134);
 
       // 3. 3D Three.js Canvas Frame
       const boxX = 115;

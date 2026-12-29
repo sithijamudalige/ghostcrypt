@@ -54,28 +54,28 @@ export default function ChristmasCardViewer({ card }: ChristmasCardViewerProps) 
   const getRelationshipGreeting = () => {
     switch (card.relationship) {
       case 'love':
-        return <>Merry Christmas, My Dearest Love <span style={{ color: themeStyles.accent }}>{card.to}</span>! ❤️</>;
+        return <>Happy New Year 2027, My Dearest Love <span style={{ color: themeStyles.accent }}>{card.to}</span>! ❤️</>;
       case 'family':
-        return <>Merry Christmas to my Beloved Family, <span style={{ color: themeStyles.accent }}>{card.to}</span>! 🏡</>;
+        return <>Happy New Year 2027 to my Beloved Family, <span style={{ color: themeStyles.accent }}>{card.to}</span>! 🏡</>;
       case 'colleague':
-        return <>Season&apos;s Greetings & Happy Holidays, <span style={{ color: themeStyles.accent }}>{card.to}</span>! 💼</>;
+        return <>Happy New Year 2027 &amp; Best Wishes, <span style={{ color: themeStyles.accent }}>{card.to}</span>! 💼</>;
       case 'friend':
       default:
-        return <>Merry Christmas, My Dear Friend <span style={{ color: themeStyles.accent }}>{card.to}</span>! 👫</>;
+        return <>Happy New Year 2027, My Dear Friend <span style={{ color: themeStyles.accent }}>{card.to}</span>! 🎆</>;
     }
   };
 
   const getRelationshipSubtitle = () => {
     switch (card.relationship) {
       case 'love':
-        return `A Romantic 3D Christmas Wish for My Love`;
+        return `A Romantic 3D New Year 2027 Wish for My Love`;
       case 'family':
-        return `A Heartfelt 3D Christmas Wish for My Family`;
+        return `A Heartfelt 3D New Year 2027 Wish for My Family`;
       case 'colleague':
-        return `A Festive 3D Holiday Greeting for My Colleague`;
+        return `A Festive 3D New Year 2027 Greeting for My Colleague`;
       case 'friend':
       default:
-        return `A 3D Christmas Wish for My Dear Friend`;
+        return `A 3D New Year 2027 Wish for My Dear Friend`;
     }
   };
 
@@ -380,7 +380,7 @@ export default function ChristmasCardViewer({ card }: ChristmasCardViewerProps) 
               </h2>
 
               <p style={{ fontSize: '0.95rem', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '1.2rem' }}>
-                & A Wonderful New Year 2027! 🌟
+                Wishing You Health, Joy &amp; Success in 2027! 🎆
               </p>
 
               {/* Personalized Wish Quote Box */}
@@ -496,10 +496,10 @@ export default function ChristmasCardViewer({ card }: ChristmasCardViewerProps) 
         zIndex: 5,
       }}>
         <h3 style={{ fontSize: '1.3rem', color: '#ffffff', marginBottom: '0.4rem' }}>
-          Want to send an animated 3D holiday surprise to your friends?
+          Want to send an animated 3D New Year 2027 surprise to your friends?
         </h3>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.2rem' }}>
-          Create your own free 3D Three.js Christmas card in seconds and share it instantly on WhatsApp or Email!
+          Create your own free 3D Three.js New Year card in seconds, download it as a video, or share it instantly on WhatsApp!
         </p>
         <Link
           href="/christmas"
@@ -517,7 +517,7 @@ export default function ChristmasCardViewer({ card }: ChristmasCardViewerProps) 
             boxShadow: '0 0 20px rgba(0, 229, 255, 0.4)',
           }}
         >
-          <span>🎄 Create Your Free 3D Christmas Card &rarr;</span>
+          <span>🎆 Create Your Free 3D New Year Card &rarr;</span>
         </Link>
       </div>
     </div>
